@@ -1,5 +1,8 @@
 #include "../include/RecurringTransaction.h"
-#include <bits/stdc++.h>
+#include <iostream>
+#include <iomanip>
+#include <sstream>
+#include <ctime>
 
 bool hasValidEndDate(const RecurringTransaction& tx) {
     Date end = tx.getEndDate();

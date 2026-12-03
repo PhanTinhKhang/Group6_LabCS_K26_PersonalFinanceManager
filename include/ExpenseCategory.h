@@ -1,37 +1,36 @@
 #ifndef ExpenseCategory_H
 #define ExpenseCategory_H
-#include "dynamicArray.h"
-#include<string>
-#include<iostream>
-using namespace std;
+#include "DynamicArray.h"
+#include <string>
+#include <iostream>
 
 class ExpenseCategory
 {
 private:
     int ID;
-    string NAME;
+    std::string NAME;
 
 public:
     ExpenseCategory() : ID(0), NAME("") {}
 
-    ExpenseCategory(int ID, string NAME);
+    ExpenseCategory(int ID, std::string NAME);
     int get_id() const;
-    string get_name() const;
-    void edit_Category(string newNAME);
+    std::string get_name() const;
+    void edit_Category(std::string newNAME);
 };
 
 void set_name(ExpenseCategory &item);
 
 bool search(int ID, DynamicArray<ExpenseCategory> &storage, int &idx);
 
-void print(ExpenseCategory item, ostream &fout = cout);
+void print(ExpenseCategory item, std::ostream &fout = std::cout);
 
 bool add(DynamicArray<ExpenseCategory> &storage, ExpenseCategory item);
 
 bool del(DynamicArray<ExpenseCategory> &storage, ExpenseCategory item);
 
-void view(DynamicArray<ExpenseCategory> &storage, ostream &fout = cout);
+void view(DynamicArray<ExpenseCategory> &storage, std::ostream &fout = std::cout);
 
-string getCategoryNameById(int ID, DynamicArray<ExpenseCategory> &storage);
+std::string getCategoryNameById(int ID, DynamicArray<ExpenseCategory> &storage);
 
 #endif

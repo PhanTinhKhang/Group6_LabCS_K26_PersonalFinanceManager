@@ -1,7 +1,7 @@
-#include <bits/stdc++.h>
+#include <iostream>
 #include "../include/ExpenseCategory.h"
 #include "../include/IncomeSource.h"
-#include "../include/dynamicArray.h"
+#include "../include/DynamicArray.h"
 using namespace std;
 
 /*  COMPILE INTRODUCTION:

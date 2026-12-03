@@ -4,6 +4,7 @@
 #include <string>
 #include <iostream>
 #include <iomanip>
+using namespace std;
 
 IncomeSource::IncomeSource(int ID, string NAME)
 {

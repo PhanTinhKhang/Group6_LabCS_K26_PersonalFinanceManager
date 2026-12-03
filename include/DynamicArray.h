@@ -1,7 +1,6 @@
 #ifndef DYNAMICARRAY_H
 #define DYNAMICARRAY_H
-#include <bits/stdc++.h>
-using namespace std;
+#include <iostream>
 //declare dynamicarray class
 
 template <typename T>
@@ -99,10 +98,10 @@ class DynamicArray{
     }
 
     void print(){
-        for (int i =0; i< size; i++){
-            cout << data[i] << " ";
+        for (int i = 0; i < size; i++){
+            std::cout << data[i] << " ";
         }
-        cout << "\n";
+        std::cout << "\n";
     }
 };
 

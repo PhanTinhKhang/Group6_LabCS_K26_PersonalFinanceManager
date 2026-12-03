@@ -4,6 +4,7 @@
 #include <string>
 #include <iostream>
 #include <iomanip>
+using namespace std;
 
 ExpenseCategory::ExpenseCategory(int ID, string NAME)
 {

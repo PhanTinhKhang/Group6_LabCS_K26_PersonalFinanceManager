@@ -7,7 +7,7 @@
 #include "ExpenseCategory.h"
 #include "IncomeSource.h"
 #include "Transaction.h"
-#include<bits/stdc++.h>
+#include <string>
 
 class RecurringTransaction{
 private:

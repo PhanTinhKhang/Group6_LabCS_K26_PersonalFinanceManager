@@ -1,5 +1,7 @@
 #include "../include/Statistics.h"
-#include<bits/stdc++.h>
+#include <iostream>
+#include <iomanip>
+#include <string>
 
 bool containsYear(DynamicArray<int>& years, int target){
     for(int i=0; i<years.getSize(); i++){
