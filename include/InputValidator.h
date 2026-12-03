@@ -11,6 +11,7 @@
 std::string trimInput(const std::string& input);
 void readDate(const std::string& prompt, Date& out);
 void readInt(const std::string& prompt, int& out);
+void readInt(const std::string& prompt, int& out, const std::string& errorMsg);
 void readDouble(const std::string& prompt, double& out);
 bool parseDate(const std::string& input, Date& output);
 bool parseInt(const std::string& input, int& output);

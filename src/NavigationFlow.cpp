@@ -44,8 +44,24 @@ static double readNonNegativeBalance(const std::string& prompt) {
         std::string line;
         std::getline(std::cin, line);
         std::string trimmed = trimInput(line);
-        if (trimmed == "0" || trimmed == "0.0" || trimmed == "0.00") {
-            return 0.0;
+        if (!trimmed.empty()) {
+            bool allZeroOrDot = true;
+            int sepCount = 0;
+            bool hasDigit = false;
+            for (size_t i = 0; i < trimmed.size(); ++i) {
+                char c = trimmed[i];
+                if (c == '0') {
+                    hasDigit = true;
+                } else if (c == '.' || c == ',') {
+                    sepCount++;
+                } else {
+                    allZeroOrDot = false;
+                    break;
+                }
+            }
+            if (allZeroOrDot && hasDigit && sepCount <= 1) {
+                return 0.0;
+            }
         }
         double val = 0.0;
         if (parseDouble(trimmed, val)) {

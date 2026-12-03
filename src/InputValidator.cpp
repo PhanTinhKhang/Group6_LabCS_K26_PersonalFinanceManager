@@ -116,8 +116,8 @@ bool parseDouble(const std::string& input, double& output) {
     if (!DecPart.empty())
         v += std::stod(DecPart) / std::pow(10, (int)DecPart.size());
     
-    double rounded = std::round(v * 1000) / 1000; 
-    if (rounded <= 0) return false; 
+    double rounded = std::round(v * 100.0) / 100.0;
+    if (rounded <= 0) return false;
     output = rounded;
     return true;
 }
@@ -146,12 +146,15 @@ void readDate(const std::string& prompt, Date& out) {
     }
 }
 void readInt(const std::string& prompt, int& out) {
+    readInt(prompt, out, "Invalid ID, try again.\n");
+}
+void readInt(const std::string& prompt, int& out, const std::string& errorMsg) {
     std::string line;
     while (true) {
         std::cout << prompt;
         std::getline(std::cin, line);
         if (parseInt(line, out)) return;
-        std::cout << "Invalid ID, try again.\n";
+        std::cout << errorMsg;
     }
 }
 void readDouble(const std::string& prompt, double& out) {

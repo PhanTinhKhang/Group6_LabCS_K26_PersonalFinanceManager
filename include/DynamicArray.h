@@ -55,8 +55,12 @@ class DynamicArray{
     T& operator[](int index){
         return data[index];
     }
-    
-    int getSize(){
+
+    const T& operator[](int index) const{
+        return data[index];
+    }
+
+    int getSize() const{
         return size;
     }
 
@@ -66,24 +70,27 @@ class DynamicArray{
     }
 
     void insert(const T& element, int index){
+        if (index < 0 || index > size){return;}
         if (size == capacity){reallocate();}
-        for (int i=size; i > index; --i ){
-            data[i] = data[i-1];
+        for (int i = size; i > index; --i){
+            data[i] = data[i - 1];
         }
         data[index] = element;
         size++;
     }
 
     T pop(int index){
+        if (index < 0 || index >= size){return T();}
         T temp = data[index];
         size--;
-        for (int i=index; i < size; ++i ){
-            data[i] = data[i+1];
+        for (int i = index; i < size; ++i){
+            data[i] = data[i + 1];
         }
         return temp;
     }
 
     T pop(){
+        if (size <= 0){return T();}
         T temp = data[--size];
         return temp;
     }
