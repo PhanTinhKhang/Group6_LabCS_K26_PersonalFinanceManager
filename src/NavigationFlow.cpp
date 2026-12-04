@@ -376,7 +376,8 @@ void handleRecurringTransactions(
         Date startDate;
         readDate(" Enter Start Date (DD/MM/YYYY): ", startDate);
 
-        Date endDate(1, 1, 1900);
+        Date endDate;
+        bool hasEnd = false;
         while (true) {
             std::cout << " Enter End Date (DD/MM/YYYY) or press [Enter] for ongoing: ";
             std::string line;
@@ -388,13 +389,14 @@ void handleRecurringTransactions(
             Date parsedEnd;
             if (parseDate(trimmed, parsedEnd) && !parsedEnd.isBefore(startDate)) {
                 endDate = parsedEnd;
+                hasEnd = true;
                 break;
             }
             std::cout << " " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Invalid End Date (must be valid and >= Start Date).\n";
         }
 
         std::string desc = readNonEmptyLine(" Enter Description: ");
-        recurringList.push(RecurringTransaction(id, txType, srcOrCatId, walletId, amount, startDate, endDate, "", desc));
+        recurringList.push(RecurringTransaction(id, txType, srcOrCatId, walletId, amount, startDate, endDate, hasEnd, "", desc));
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring rule ID " << id << " added successfully!\n";
         pauseScreen();
     } else if (choice == 2) {

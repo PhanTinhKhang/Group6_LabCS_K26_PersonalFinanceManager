@@ -57,8 +57,8 @@ int main()
     transactions.push(Transaction(Income, Date(21, 10, 2026), 888, 1000000.0, 1, "Nguon thu la"));
     transactions.push(Transaction(Expense, Date(20, 11, 2026), 1, 5000.0, 124, "Lum ngoai duong"));
 
-    recurringList.push(RecurringTransaction(567, Income, 234, 345, 500000.0, Date(20, 10, 2026), Date(20, 11, 2026), "last", "Don't know haha hihi hehe keke more than 16 char"));
-    recurringList.push(RecurringTransaction(567, Income, 235, 12345, 1200000.0, Date(10, 10, 2026), Date(11, 11, 2026), "bla bla bla", "blo blo blo blo blo blo blo blo blo"));
+    recurringList.push(RecurringTransaction(567, Income, 234, 345, 500000.0, Date(20, 10, 2026), Date(20, 11, 2026), true, "last", "Don't know haha hihi hehe keke more than 16 char"));
+    recurringList.push(RecurringTransaction(567, Income, 235, 12345, 1200000.0, Date(10, 10, 2026), Date(11, 11, 2026), true, "bla bla bla", "blo blo blo blo blo blo blo blo blo"));
 
     categories[1].edit_Category("FOOOOOOOOOOOOD");
 
