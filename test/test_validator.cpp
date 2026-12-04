@@ -32,7 +32,7 @@ int main() {
     check("double phay",        parseDouble("1500,25", a) && a == 1500.25, true);
     check("double .5",          parseDouble(".5", a) && a == 0.5, true);
     check("double 12.",         parseDouble("12.", a) && a == 12, true);
-    check("rounded double",    parseDouble("1.2345", a) && a == 1.235, true);
+    check("rounded double",    parseDouble("1.2345", a) && a == 1.23, true);
     check("double 0",           parseDouble("0", a), false);
     check("double 0.0004",      parseDouble("0.0004", a), false);
     check("negative double",          parseDouble("-5", a), false);

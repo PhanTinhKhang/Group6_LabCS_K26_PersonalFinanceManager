@@ -158,5 +158,6 @@ void clearScreen() {
 
 void pauseScreen() {
     std::cout << "\n  " << Color::GRAY << "Press [Enter] to return to dashboard..." << Color::RESET;
-    std::cin.get();
+    std::string dummy;
+    std::getline(std::cin, dummy);
 }
