@@ -111,3 +111,29 @@
 | `src/FileStorage.cpp`                      | Source        | replace char* with reinterpret_cast<char*>                    |
 | `test/test_filestorage.cpp`                | Test Source   | test save and load function declared in include/FileStorage.h |
 | `IndivisualReadme/TruongVinhTho_README.md` | Documentation | Personal weekly log and milestone tracker                     |
+
+### Week 5: Fixing load and save function.
+
+- **Branch:** `new_save_load`
+
+#### Tasks Completed:
+
+- [x] **Fixed save function:** using less seekp
+
+- [x] **Declare load function:** using less seekg
+
+#### Key Commits:
+
+- `Fix save and load function`
+
+---
+
+## Cumulative Contributions & File Registry
+
+| File / Component                           | Type          | Description                                                              |
+| :----------------------------------------- | :------------ | :----------------------------------------------------------------------- |
+| `test/Storage.bin`                         | Binary file   | temporary storing address used to build up save and load function        |
+| `include/FileStorage.h`                    | Header        | declare function for reading and writing user information to binary file |
+| `src/FileStorage.cpp`                      | Source        | define function for reading and writing user information to binary file  |
+| `test/test_filestorage.cpp`                | Test Source   | test save and load function declared in include/FileStorage.h            |
+| `IndivisualReadme/TruongVinhTho_README.md` | Documentation | Personal weekly log and milestone tracker                                |
