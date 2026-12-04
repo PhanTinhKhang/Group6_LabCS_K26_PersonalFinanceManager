@@ -1,81 +1,91 @@
 #include "../include/FileStorage.h"
-using namespace std;
+#include <cstring>
 
-void write_string_detail(ofstream &fout, string &str)
+static const char FILE_STORAGE_MAGIC[9] = "PFM_FS_2";
+
+void write_string_detail(std::ofstream &fout, std::string &str)
 {
-    int len = str.length();
-    fout.write(reinterpret_cast<char *>(str.data()), len);
-    return;
+    int len = static_cast<int>(str.length());
+    if (len > 0)
+    {
+        fout.write(str.data(), len);
+    }
 }
 
-void write_date(ofstream &fout, Date &D)
+void write_date(std::ofstream &fout, Date &D)
 {
-    fout.write(reinterpret_cast<char *>(&D), sizeof(int) * 3);
-    return;
+    int d = D.getDay();
+    int m = D.getMonth();
+    int y = D.getYear();
+    fout.write(reinterpret_cast<char *>(&d), sizeof(int));
+    fout.write(reinterpret_cast<char *>(&m), sizeof(int));
+    fout.write(reinterpret_cast<char *>(&y), sizeof(int));
 }
 
-Date load_date(ifstream &fin)
+Date load_date(std::ifstream &fin)
 {
     int num[3]{};
     fin.read(reinterpret_cast<char *>(num), 3 * sizeof(int));
     return Date(num[0], num[1], num[2]);
 }
 
-void write_wallet(ofstream &fout, const Wallet &W) // id balance len offset
+void write_wallet(std::ofstream &fout, const Wallet &W)
 {
     int id = W.get_ID();
     double balance = W.get_BALANCE();
-    string name = W.get_NAME();
-    int len = name.length();
+    std::string name = W.get_NAME();
+    int len = static_cast<int>(name.length());
     fout.write(reinterpret_cast<char *>(&id), sizeof(int));
     fout.write(reinterpret_cast<char *>(&balance), sizeof(double));
     fout.write(reinterpret_cast<char *>(&len), sizeof(int));
-    return;
 }
-void write_expense(ofstream &fout, const ExpenseCategory &E)
+
+void write_expense(std::ofstream &fout, const ExpenseCategory &E)
 {
     int id = E.get_id();
-    string name = E.get_name();
-    int len = name.length();
+    std::string name = E.get_name();
+    int len = static_cast<int>(name.length());
     fout.write(reinterpret_cast<char *>(&id), sizeof(int));
     fout.write(reinterpret_cast<char *>(&len), sizeof(int));
-    return;
 }
-void write_source(ofstream &fout, const IncomeSource &In)
+
+void write_source(std::ofstream &fout, const IncomeSource &In)
 {
     int id = In.get_id();
-    string name = In.get_name();
-    int len = name.length();
+    std::string name = In.get_name();
+    int len = static_cast<int>(name.length());
     fout.write(reinterpret_cast<char *>(&id), sizeof(int));
     fout.write(reinterpret_cast<char *>(&len), sizeof(int));
-    return;
 }
-void write_transaction(ofstream &fout, const Transaction &Tran)
+
+void write_transaction(std::ofstream &fout, const Transaction &Tran)
 {
     TransactionType type = Tran.get_TYPE();
     Date date = Tran.get_DATE();
     int ID = Tran.get_SOURCE_OR_CATEGORY_ID();
     double amount = Tran.get_AMOUNT();
     int wallet_id = Tran.get_WALLET();
-    int len = Tran.get_DESC().length();
+    int len = static_cast<int>(Tran.get_DESC().length());
     fout.write(reinterpret_cast<char *>(&type), sizeof(TransactionType));
     write_date(fout, date);
     fout.write(reinterpret_cast<char *>(&ID), sizeof(int));
     fout.write(reinterpret_cast<char *>(&amount), sizeof(double));
     fout.write(reinterpret_cast<char *>(&wallet_id), sizeof(int));
     fout.write(reinterpret_cast<char *>(&len), sizeof(int));
-    return;
 }
-void write_recurring(ofstream &fout, const RecurringTransaction &Recur)
+
+void write_recurring(std::ofstream &fout, const RecurringTransaction &Recur)
 {
     int id = Recur.getId();
     TransactionType type = Recur.getType();
     int id2 = Recur.getSourceOrCatId();
     int id3 = Recur.getWalletId();
     double amount = Recur.getAmount();
-    Date date1 = Recur.getStartDate(), date2 = Recur.getEndDate();
+    Date date1 = Recur.getStartDate();
+    Date date2 = Recur.getEndDate();
     bool b1 = Recur.getHasEndDate();
-    int len1 = Recur.getLastAppliedMonth().length(), len2 = Recur.getDescription().length();
+    int len1 = static_cast<int>(Recur.getLastAppliedMonth().length());
+    int len2 = static_cast<int>(Recur.getDescription().length());
     fout.write(reinterpret_cast<char *>(&id), sizeof(int));
     fout.write(reinterpret_cast<char *>(&type), sizeof(TransactionType));
     fout.write(reinterpret_cast<char *>(&id2), sizeof(int));
@@ -86,69 +96,89 @@ void write_recurring(ofstream &fout, const RecurringTransaction &Recur)
     fout.write(reinterpret_cast<char *>(&b1), sizeof(bool));
     fout.write(reinterpret_cast<char *>(&len1), sizeof(int));
     fout.write(reinterpret_cast<char *>(&len2), sizeof(int));
-    return;
 }
 
-void load_wallet(ifstream &fin, Wallet &target)
+static bool isValidLength(int len)
 {
-    int id;
-    double balance;
-    int len;
+    return len >= 0 && len <= 1000000;
+}
+
+void load_wallet(std::ifstream &fin, Wallet &target)
+{
+    int id = 0;
+    double balance = 0.0;
+    int len = 0;
     fin.read(reinterpret_cast<char *>(&id), sizeof(int));
     fin.read(reinterpret_cast<char *>(&balance), sizeof(double));
     fin.read(reinterpret_cast<char *>(&len), sizeof(int));
-    target = Wallet(id, string(len, '\0'), balance);
-    return;
+    if (!fin || !isValidLength(len))
+    {
+        fin.setstate(std::ios::failbit);
+        return;
+    }
+    target = Wallet(id, std::string(len, '\0'), balance);
 }
 
-void load_expense(ifstream &fin, ExpenseCategory &target)
+void load_expense(std::ifstream &fin, ExpenseCategory &target)
 {
-    int id;
-    int len;
+    int id = 0;
+    int len = 0;
     fin.read(reinterpret_cast<char *>(&id), sizeof(int));
     fin.read(reinterpret_cast<char *>(&len), sizeof(int));
-    target = ExpenseCategory(id, string(len, '\0'));
-    return;
+    if (!fin || !isValidLength(len))
+    {
+        fin.setstate(std::ios::failbit);
+        return;
+    }
+    target = ExpenseCategory(id, std::string(len, '\0'));
 }
 
-void load_income(ifstream &fin, IncomeSource &target)
+void load_income(std::ifstream &fin, IncomeSource &target)
 {
-    int id;
-    int len;
+    int id = 0;
+    int len = 0;
     fin.read(reinterpret_cast<char *>(&id), sizeof(int));
     fin.read(reinterpret_cast<char *>(&len), sizeof(int));
-    target = IncomeSource(id, string(len, '\0'));
-    return;
+    if (!fin || !isValidLength(len))
+    {
+        fin.setstate(std::ios::failbit);
+        return;
+    }
+    target = IncomeSource(id, std::string(len, '\0'));
 }
 
-void load_transaction(ifstream &fin, Transaction &target)
+void load_transaction(std::ifstream &fin, Transaction &target)
 {
-    TransactionType type;
+    TransactionType type = Income;
     Date date;
-    int ID;
-    double amount;
-    int wallet_id;
-    int len;
+    int ID = 0;
+    double amount = 0.0;
+    int wallet_id = 0;
+    int len = 0;
     fin.read(reinterpret_cast<char *>(&type), sizeof(TransactionType));
     date = load_date(fin);
     fin.read(reinterpret_cast<char *>(&ID), sizeof(int));
     fin.read(reinterpret_cast<char *>(&amount), sizeof(double));
     fin.read(reinterpret_cast<char *>(&wallet_id), sizeof(int));
     fin.read(reinterpret_cast<char *>(&len), sizeof(int));
-    target = Transaction(type, date, ID, amount, wallet_id, string(len, '\0'));
-    return;
+    if (!fin || !isValidLength(len))
+    {
+        fin.setstate(std::ios::failbit);
+        return;
+    }
+    target = Transaction(type, date, ID, amount, wallet_id, std::string(len, '\0'));
 }
 
-void load_recur(ifstream &fin, RecurringTransaction &target)
+void load_recur(std::ifstream &fin, RecurringTransaction &target)
 {
-    int id;
-    TransactionType type;
-    int id2;
-    int id3;
-    double amount;
+    int id = 0;
+    TransactionType type = Expense;
+    int id2 = 0;
+    int id3 = 0;
+    double amount = 0.0;
     Date date1, date2;
-    bool b1;
-    int len1, len2;
+    bool b1 = false;
+    int len1 = 0, len2 = 0;
     fin.read(reinterpret_cast<char *>(&id), sizeof(int));
     fin.read(reinterpret_cast<char *>(&type), sizeof(TransactionType));
     fin.read(reinterpret_cast<char *>(&id2), sizeof(int));
@@ -159,20 +189,26 @@ void load_recur(ifstream &fin, RecurringTransaction &target)
     fin.read(reinterpret_cast<char *>(&b1), sizeof(bool));
     fin.read(reinterpret_cast<char *>(&len1), sizeof(int));
     fin.read(reinterpret_cast<char *>(&len2), sizeof(int));
-    target = RecurringTransaction(id, type, id2, id3, amount, date1, date2, b1, string(len1, '\n'), string(len2, '\n'));
-    return;
+    if (!fin || !isValidLength(len1) || !isValidLength(len2))
+    {
+        fin.setstate(std::ios::failbit);
+        return;
+    }
+    target = RecurringTransaction(id, type, id2, id3, amount, date1, date2, b1, std::string(len1, '\0'), std::string(len2, '\0'));
 }
 
 bool save(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
           DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
-          DynamicArray<RecurringTransaction> &Recur)
+          DynamicArray<RecurringTransaction> &Recur,
+          const std::string &filename)
 {
-    ofstream fout("../test/Storage.bin", ios::binary);
+    std::ofstream fout(filename.c_str(), std::ios::binary);
     if (!fout)
     {
-        cerr << "File open error during save.\n";
         return false;
     }
+
+    fout.write(FILE_STORAGE_MAGIC, sizeof(FILE_STORAGE_MAGIC));
 
     int size[5];
     size[0] = W.getSize();
@@ -205,112 +241,147 @@ bool save(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
 
     for (int i = 0; i < size[0]; i++)
     {
-        fout.write((W[i].get_NAME().data()), W[i].get_NAME().length());
+        fout.write(W[i].get_NAME().data(), W[i].get_NAME().length());
     }
     for (int i = 0; i < size[1]; i++)
     {
-        fout.write((Ex[i].get_name().data()), Ex[i].get_name().length());
+        fout.write(Ex[i].get_name().data(), Ex[i].get_name().length());
     }
     for (int i = 0; i < size[2]; i++)
     {
-        fout.write((So[i].get_name().data()), So[i].get_name().length());
+        fout.write(So[i].get_name().data(), So[i].get_name().length());
     }
     for (int i = 0; i < size[3]; i++)
     {
-        fout.write((Tran[i].get_DESC().data()), Tran[i].get_DESC().length());
+        fout.write(Tran[i].get_DESC().data(), Tran[i].get_DESC().length());
     }
     for (int i = 0; i < size[4]; i++)
     {
-        fout.write((Recur[i].getLastAppliedMonth().data()), Recur[i].getLastAppliedMonth().length());
-        fout.write((Recur[i].getDescription().data()), Recur[i].getDescription().length());
+        fout.write(Recur[i].getLastAppliedMonth().data(), Recur[i].getLastAppliedMonth().length());
+        fout.write(Recur[i].getDescription().data(), Recur[i].getDescription().length());
     }
     fout.flush();
-    bool ok = fout.good();
-    return ok;
+    return fout.good();
 }
 
 bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
           DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
-          DynamicArray<RecurringTransaction> &Recur)
+          DynamicArray<RecurringTransaction> &Recur,
+          const std::string &filename)
 {
-    ifstream fin("../test/Storage.bin", ios::binary);
+    std::ifstream fin(filename.c_str(), std::ios::binary);
     if (!fin)
     {
-        cerr << "File open error during load.\n";
         return false;
     }
+
+    char magic[sizeof(FILE_STORAGE_MAGIC)]{};
+    fin.read(magic, sizeof(magic));
+    if (!fin || std::memcmp(magic, FILE_STORAGE_MAGIC, sizeof(FILE_STORAGE_MAGIC)) != 0)
+    {
+        return false;
+    }
+
     int size[5]{};
     fin.read(reinterpret_cast<char *>(size), 5 * sizeof(int));
-    W.clear();
-    Ex.clear();
-    So.clear();
-    Tran.clear();
-    Recur.clear();
+    if (!fin)
+    {
+        return false;
+    }
+    for (int i = 0; i < 5; i++)
+    {
+        if (size[i] < 0 || size[i] > 1000000)
+        {
+            return false;
+        }
+    }
+
+    DynamicArray<Wallet> newW;
+    DynamicArray<ExpenseCategory> newEx;
+    DynamicArray<IncomeSource> newSo;
+    DynamicArray<Transaction> newTran;
+    DynamicArray<RecurringTransaction> newRecur;
 
     for (int i = 0; i < size[0]; i++)
     {
         Wallet temp;
         load_wallet(fin, temp);
-        W.push(temp);
+        if (!fin) return false;
+        newW.push(temp);
     }
     for (int i = 0; i < size[1]; i++)
     {
         ExpenseCategory temp;
         load_expense(fin, temp);
-        Ex.push(temp);
+        if (!fin) return false;
+        newEx.push(temp);
     }
     for (int i = 0; i < size[2]; i++)
     {
         IncomeSource temp;
         load_income(fin, temp);
-        So.push(temp);
+        if (!fin) return false;
+        newSo.push(temp);
     }
     for (int i = 0; i < size[3]; i++)
     {
         Transaction temp;
         load_transaction(fin, temp);
-        Tran.push(temp);
+        if (!fin) return false;
+        newTran.push(temp);
     }
     for (int i = 0; i < size[4]; i++)
     {
         RecurringTransaction temp;
         load_recur(fin, temp);
-        Recur.push(temp);
+        if (!fin) return false;
+        newRecur.push(temp);
     }
 
     for (int i = 0; i < size[0]; i++)
     {
-        string temp(W[i].get_NAME().length(), '\0');
-        fin.read(temp.data(), W[i].get_NAME().length());
-        W[i].set_NAME(temp);
+        int len = static_cast<int>(newW[i].get_NAME().length());
+        std::string temp(len, '\0');
+        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        newW[i].set_NAME(temp);
     }
     for (int i = 0; i < size[1]; i++)
     {
-        string temp(Ex[i].get_name().length(), '\0');
-        fin.read(temp.data(), Ex[i].get_name().length());
-        Ex[i].edit_Category(temp);
+        int len = static_cast<int>(newEx[i].get_name().length());
+        std::string temp(len, '\0');
+        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        newEx[i].edit_Category(temp);
     }
     for (int i = 0; i < size[2]; i++)
     {
-        string temp(So[i].get_name().length(), '\0');
-        fin.read(temp.data(), So[i].get_name().length());
-        So[i].edit_IncomeSource(temp);
+        int len = static_cast<int>(newSo[i].get_name().length());
+        std::string temp(len, '\0');
+        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        newSo[i].edit_IncomeSource(temp);
     }
     for (int i = 0; i < size[3]; i++)
     {
-        string temp(Tran[i].get_DESC().length(), '\0');
-        fin.read(temp.data(), Tran[i].get_DESC().length());
-        Tran[i].set_DESC(temp);
+        int len = static_cast<int>(newTran[i].get_DESC().length());
+        std::string temp(len, '\0');
+        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        newTran[i].set_DESC(temp);
     }
     for (int i = 0; i < size[4]; i++)
     {
-        string temp1(Recur[i].getLastAppliedMonth().length(), '\0');
-        string temp2(Recur[i].getDescription().length(), '\0');
-        fin.read(temp1.data(), Recur[i].getLastAppliedMonth().length());
-        fin.read(temp2.data(), Recur[i].getDescription().length());
-        Recur[i].setLastAppliedMonth(temp1);
-        Recur[i].setDescription(temp2);
+        int len1 = static_cast<int>(newRecur[i].getLastAppliedMonth().length());
+        int len2 = static_cast<int>(newRecur[i].getDescription().length());
+        std::string temp1(len1, '\0');
+        std::string temp2(len2, '\0');
+        if (len1 > 0 && !fin.read(&temp1[0], len1)) return false;
+        if (len2 > 0 && !fin.read(&temp2[0], len2)) return false;
+        newRecur[i].setLastAppliedMonth(temp1);
+        newRecur[i].setDescription(temp2);
     }
-    bool ok = fin.good();
-    return ok;
+
+    W = newW;
+    Ex = newEx;
+    So = newSo;
+    Tran = newTran;
+    Recur = newRecur;
+    return true;
 }

@@ -11,40 +11,41 @@
 #include "Wallet.h"
 #include "Transaction.h"
 #include "RecurringTransaction.h"
-using namespace std;
 
-void write_string_detail(ofstream &fout, string &str);
+void write_string_detail(std::ofstream &fout, std::string &str);
 
-void write_date(ofstream &fout, Date &D);
+void write_date(std::ofstream &fout, Date &D);
 
-Date load_date(ifstream &fin);
+Date load_date(std::ifstream &fin);
 
-void write_wallet(ofstream &fout, const Wallet &W);
+void write_wallet(std::ofstream &fout, const Wallet &W);
 
-void write_expense(ofstream &fout, const ExpenseCategory &E);
+void write_expense(std::ofstream &fout, const ExpenseCategory &E);
 
-void write_source(ofstream &fout, const IncomeSource &In);
+void write_source(std::ofstream &fout, const IncomeSource &In);
 
-void write_transaction(ofstream &fout, const Transaction &Tran);
+void write_transaction(std::ofstream &fout, const Transaction &Tran);
 
-void write_recurring(ofstream &fout, const RecurringTransaction &Recur);
+void write_recurring(std::ofstream &fout, const RecurringTransaction &Recur);
 
-void load_wallet(ifstream &fin, Wallet &target);
+void load_wallet(std::ifstream &fin, Wallet &target);
 
-void load_expense(ifstream &fin, ExpenseCategory &target);
+void load_expense(std::ifstream &fin, ExpenseCategory &target);
 
-void load_income(ifstream &fin, IncomeSource &target);
+void load_income(std::ifstream &fin, IncomeSource &target);
 
-void load_transaction(ifstream &fin, Transaction &target);
+void load_transaction(std::ifstream &fin, Transaction &target);
 
-void load_recur(ifstream &fin, RecurringTransaction &target);
+void load_recur(std::ifstream &fin, RecurringTransaction &target);
 
 bool save(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
           DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
-          DynamicArray<RecurringTransaction> &Recur);
+          DynamicArray<RecurringTransaction> &Recur,
+          const std::string &filename = "Storage.bin");
 
 bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
           DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
-          DynamicArray<RecurringTransaction> &Recur);
+          DynamicArray<RecurringTransaction> &Recur,
+          const std::string &filename = "Storage.bin");
 
 #endif
