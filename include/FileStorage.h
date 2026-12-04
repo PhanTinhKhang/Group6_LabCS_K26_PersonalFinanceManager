@@ -11,11 +11,33 @@
 #include "Wallet.h"
 #include "Transaction.h"
 #include "RecurringTransaction.h"
+using namespace std;
 
-void write_string(const std::string &A, long long &addressptr, long long &str_ptr, std::ofstream &fout);
-void write_date(const Date &A, long long &addressptr, std::ofstream &fout);
-void read_date(long long &address, Date &store, std::ifstream &fin);
-std::string read_string(long long &address, std::ifstream &fin);
+void write_string_detail(ofstream &fout, string &str);
+
+void write_date(ofstream &fout, Date &D);
+
+Date load_date(ifstream &fin);
+
+void write_wallet(ofstream &fout, const Wallet &W);
+
+void write_expense(ofstream &fout, const ExpenseCategory &E);
+
+void write_source(ofstream &fout, const IncomeSource &In);
+
+void write_transaction(ofstream &fout, const Transaction &Tran);
+
+void write_recurring(ofstream &fout, const RecurringTransaction &Recur);
+
+void load_wallet(ifstream &fin, Wallet &target);
+
+void load_expense(ifstream &fin, ExpenseCategory &target);
+
+void load_income(ifstream &fin, IncomeSource &target);
+
+void load_transaction(ifstream &fin, Transaction &target);
+
+void load_recur(ifstream &fin, RecurringTransaction &target);
 
 bool save(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
           DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
