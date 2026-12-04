@@ -160,7 +160,55 @@ void handleRecordExpense(
     pauseScreen();
 }
 
-void handleWalletManagement(DynamicArray<Wallet>& wallets) {
+static bool hasWalletTransactions(int walletId, const DynamicArray<Transaction>& transactions) {
+    for (int i = 0; i < transactions.getSize(); ++i) {
+        if (transactions[i].get_WALLET() == walletId) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool hasMasterTransactions(TransactionType type, int id, const DynamicArray<Transaction>& transactions) {
+    for (int i = 0; i < transactions.getSize(); ++i) {
+        if (transactions[i].get_TYPE() == type && transactions[i].get_SOURCE_OR_CATEGORY_ID() == id) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static int removeRecurringByWallet(int walletId, DynamicArray<RecurringTransaction>& recurringList) {
+    int removed = 0;
+    for (int i = 0; i < recurringList.getSize(); ) {
+        if (recurringList[i].getWalletId() == walletId) {
+            recurringList.pop(i);
+            removed++;
+        } else {
+            ++i;
+        }
+    }
+    return removed;
+}
+
+static int removeRecurringByMaster(TransactionType type, int id, DynamicArray<RecurringTransaction>& recurringList) {
+    int removed = 0;
+    for (int i = 0; i < recurringList.getSize(); ) {
+        if (recurringList[i].getType() == type && recurringList[i].getSourceOrCatId() == id) {
+            recurringList.pop(i);
+            removed++;
+        } else {
+            ++i;
+        }
+    }
+    return removed;
+}
+
+void handleWalletManagement(
+    DynamicArray<Wallet>& wallets,
+    DynamicArray<Transaction>& transactions,
+    DynamicArray<RecurringTransaction>& recurringList
+) {
     clearScreen();
     printHeader("WALLET MANAGEMENT");
     viewWallets(wallets);
@@ -197,8 +245,14 @@ void handleWalletManagement(DynamicArray<Wallet>& wallets) {
     } else if (choice == 3) {
         int id = 0;
         readInt(" Enter Wallet ID to delete: ", id);
-        if (deleteWallet(wallets, id)) {
+        if (hasWalletTransactions(id, transactions)) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Wallet ID " << id << " because existing transactions reference it.\n";
+        } else if (deleteWallet(wallets, id)) {
+            int removedRules = removeRecurringByWallet(id, recurringList);
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Wallet ID " << id << " deleted successfully!\n";
+            if (removedRules > 0) {
+                std::cout << " " << Color::YELLOW << "[INFO]" << Color::RESET << " Removed " << removedRules << " linked recurring rule(s).\n";
+            }
         }
         pauseScreen();
     } else if (choice == 4) {
@@ -211,7 +265,9 @@ void handleWalletManagement(DynamicArray<Wallet>& wallets) {
 
 void handleMasterDataManagement(
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<IncomeSource>& sources
+    DynamicArray<IncomeSource>& sources,
+    DynamicArray<Transaction>& transactions,
+    DynamicArray<RecurringTransaction>& recurringList
 ) {
     clearScreen();
     printHeader("MASTER DATA MANAGEMENT");
@@ -234,8 +290,11 @@ void handleMasterDataManagement(
         int id = 0;
         readInt(" Enter Expense Category ID (positive integer): ", id);
         std::string name = readNonEmptyLine(" Enter Category Name: ");
-        add(categories, ExpenseCategory(id, name));
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Expense Category '" << name << "' added successfully!\n";
+        if (add(categories, ExpenseCategory(id, name))) {
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Expense Category '" << name << "' added successfully!\n";
+        } else {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Expense Category ID " << id << " already exists.\n";
+        }
         pauseScreen();
     } else if (choice == 2) {
         int id = 0;
@@ -252,15 +311,27 @@ void handleMasterDataManagement(
     } else if (choice == 3) {
         int id = 0;
         readInt(" Enter Expense Category ID to delete: ", id);
-        del(categories, ExpenseCategory(id, ""));
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Expense Category ID " << id << " deletion processed successfully!\n";
+        if (hasMasterTransactions(Expense, id, transactions)) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Expense Category ID " << id << " because existing transactions reference it.\n";
+        } else if (del(categories, ExpenseCategory(id, ""))) {
+            int removedRules = removeRecurringByMaster(Expense, id, recurringList);
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Expense Category ID " << id << " deleted successfully!\n";
+            if (removedRules > 0) {
+                std::cout << " " << Color::YELLOW << "[INFO]" << Color::RESET << " Removed " << removedRules << " linked recurring rule(s).\n";
+            }
+        } else {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Expense Category ID " << id << " not found.\n";
+        }
         pauseScreen();
     } else if (choice == 4) {
         int id = 0;
         readInt(" Enter Income Source ID (positive integer): ", id);
         std::string name = readNonEmptyLine(" Enter Source Name: ");
-        add(sources, IncomeSource(id, name));
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Income Source '" << name << "' added successfully!\n";
+        if (add(sources, IncomeSource(id, name))) {
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Income Source '" << name << "' added successfully!\n";
+        } else {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Income Source ID " << id << " already exists.\n";
+        }
         pauseScreen();
     } else if (choice == 5) {
         int id = 0;
@@ -277,8 +348,17 @@ void handleMasterDataManagement(
     } else if (choice == 6) {
         int id = 0;
         readInt(" Enter Income Source ID to delete: ", id);
-        del(sources, IncomeSource(id, ""));
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Income Source ID " << id << " deletion processed successfully!\n";
+        if (hasMasterTransactions(Income, id, transactions)) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Income Source ID " << id << " because existing transactions reference it.\n";
+        } else if (del(sources, IncomeSource(id, ""))) {
+            int removedRules = removeRecurringByMaster(Income, id, recurringList);
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Income Source ID " << id << " deleted successfully!\n";
+            if (removedRules > 0) {
+                std::cout << " " << Color::YELLOW << "[INFO]" << Color::RESET << " Removed " << removedRules << " linked recurring rule(s).\n";
+            }
+        } else {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Income Source ID " << id << " not found.\n";
+        }
         pauseScreen();
     } else if (choice == 7) {
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Master data list displayed successfully.\n";
@@ -396,8 +476,11 @@ void handleRecurringTransactions(
         }
 
         std::string desc = readNonEmptyLine(" Enter Description: ");
-        recurringList.push(RecurringTransaction(id, txType, srcOrCatId, walletId, amount, startDate, endDate, hasEnd, "", desc));
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring rule ID " << id << " added successfully!\n";
+        if (createRecurringTransaction(recurringList, id, txType, srcOrCatId, walletId, amount, startDate, endDate, hasEnd, desc, wallets, categories, sources)) {
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring rule ID " << id << " added successfully!\n";
+        } else {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to add recurring rule.\n";
+        }
         pauseScreen();
     } else if (choice == 2) {
         std::cout << "\n";
@@ -407,15 +490,7 @@ void handleRecurringTransactions(
     } else if (choice == 3) {
         int id = 0;
         readInt(" Enter Recurring Rule ID to delete: ", id);
-        int foundIdx = -1;
-        for (int i = 0; i < recurringList.getSize(); ++i) {
-            if (recurringList[i].getId() == id) {
-                foundIdx = i;
-                break;
-            }
-        }
-        if (foundIdx != -1) {
-            recurringList.pop(foundIdx);
+        if (deleteRecurringTransaction(recurringList, id)) {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring rule ID " << id << " deleted successfully!\n";
         } else {
             std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Recurring Rule ID not found.\n";

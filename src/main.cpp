@@ -32,10 +32,10 @@ int main() {
                 handleRecordExpense(wallets, categories, transactions);
                 break;
             case MenuAction::MANAGE_WALLETS:
-                handleWalletManagement(wallets);
+                handleWalletManagement(wallets, transactions, recurringList);
                 break;
             case MenuAction::MANAGE_MASTER_DATA:
-                handleMasterDataManagement(categories, sources);
+                handleMasterDataManagement(categories, sources, transactions, recurringList);
                 break;
             case MenuAction::RECURRING_TRANSACTIONS:
                 handleRecurringTransactions(recurringList, transactions, wallets, categories, sources);

@@ -29,11 +29,17 @@ void handleRecordExpense(
     DynamicArray<Transaction>& transactions
 );
 
-void handleWalletManagement(DynamicArray<Wallet>& wallets);
+void handleWalletManagement(
+    DynamicArray<Wallet>& wallets,
+    DynamicArray<Transaction>& transactions,
+    DynamicArray<RecurringTransaction>& recurringList
+);
 
 void handleMasterDataManagement(
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<IncomeSource>& sources
+    DynamicArray<IncomeSource>& sources,
+    DynamicArray<Transaction>& transactions,
+    DynamicArray<RecurringTransaction>& recurringList
 );
 
 void handleRecurringTransactions(

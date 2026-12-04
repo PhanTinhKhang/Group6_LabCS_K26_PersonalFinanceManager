@@ -17,7 +17,7 @@ void readYearsSelection(DynamicArray<int>& years){
     years.clear();
     int count=0;
     while(true){
-        readInt(" How many years do you want to analyze (1 - 10)? ", count);
+        readInt(" How many years do you want to analyze (1 - 10)? ", count, "  [!] Invalid number, try again.\n");
         if(count>=1 && count<=10){
             break;
         }
@@ -27,7 +27,7 @@ void readYearsSelection(DynamicArray<int>& years){
     for(int i=0; i<count; i++){
         int y=0;
         while(true){
-            readInt("  Enter Year #" + std::to_string(i+1) + " (1900 - 2100): ", y);
+            readInt("  Enter Year #" + std::to_string(i+1) + " (1900 - 2100): ", y, "  [!] Invalid year, try again.\n");
             if(y<1900 || y>2100){
                 std::cout << "  [!] Year must be between 1900 and 2100.\n";
                 continue;
@@ -69,7 +69,7 @@ void reportTimeBasedSummary(DynamicArray<Transaction>& transactions){
     std::cout << " SUMMARY FROM " << fromDate.toString() << " TO " << toDate.toString() << "\n";
     std::cout << "----------------------------------------------------------------------------------------\n";
     std::cout << "  Total Income   (" << std::setw(4) << countIncome  << " txn) : +" << formatCurrency(totalIn) << "\n";
-    std::cout << "  Total Expense  (" << std::setw(4) << countExpense << " txn) : -" << formatCurrency(totalOut) << "\n";
+    std::cout << "  Total Expense  (" << std::setw(4) << countExpense << " txn) : " << (totalOut > 0.0 ? "-" : " ") << formatCurrency(totalOut) << "\n";
     std::cout << "----------------------------------------------------------------------------------------\n";
     std::cout << "  Net Balance                       :  " << formatCurrency(netBalance) << "\n";
     if(netBalance>0){
@@ -142,7 +142,7 @@ void reportWalletBreakdown(
     }
     std::cout << "----------------------------------------------------------------------------------------\n";
     std::cout << "  Wallet Period Income  (" << std::setw(4) << countIncome  << " txn) : +" << formatCurrency(totalIn) << "\n";
-    std::cout << "  Wallet Period Expense (" << std::setw(4) << countExpense << " txn) : -" << formatCurrency(totalOut) << "\n";
+    std::cout << "  Wallet Period Expense (" << std::setw(4) << countExpense << " txn) : " << (totalOut > 0.0 ? "-" : " ") << formatCurrency(totalOut) << "\n";
     std::cout << "  Wallet Net Flow                              :  " << formatCurrency(netFlow) << "\n";
     std::cout << "========================================================================================\n";
 }
@@ -154,10 +154,10 @@ void reportMultiYearOverview(DynamicArray<Transaction>& transactions){
     std::cout << "\n========================================================================================\n";
     std::cout << " MULTI-YEAR INCOME / EXPENSE OVERVIEW\n";
     std::cout << "========================================================================================\n";
-    std::cout << std::left << std::setw(8) << "Year"
-              << std::right << std::setw(24) << "Total Income"
-              << std::setw(24) << "Total Expense"
-              << std::setw(24) << "Net Balance" << "\n";
+    std::cout << std::left << std::setw(10) << "Year"
+              << std::right << std::setw(26) << "Total Income"
+              << std::setw(26) << "Total Expense"
+              << std::setw(26) << "Net Balance" << "\n";
     std::cout << "----------------------------------------------------------------------------------------\n";
     for(int i=0; i<years.getSize(); i++){
         int y=years[i];
@@ -175,16 +175,16 @@ void reportMultiYearOverview(DynamicArray<Transaction>& transactions){
         grandIn+=yIn;
         grandOut+=yOut;
         double net=yIn-yOut;
-        std::cout << std::left << std::setw(8) << y
-                  << std::right << std::setw(24) << formatCurrency(yIn)
-                  << std::setw(24) << formatCurrency(yOut)
-                  << std::setw(24) << formatCurrency(net) << "\n";
+        std::cout << std::left << std::setw(10) << y
+                  << std::right << std::setw(26) << formatCurrency(yIn)
+                  << std::setw(26) << formatCurrency(yOut)
+                  << std::setw(26) << formatCurrency(net) << "\n";
     }
     std::cout << "----------------------------------------------------------------------------------------\n";
-    std::cout << std::left << std::setw(8) << "TOTAL"
-              << std::right << std::setw(24) << formatCurrency(grandIn)
-              << std::setw(24) << formatCurrency(grandOut)
-              << std::setw(24) << formatCurrency(grandIn - grandOut) << "\n";
+    std::cout << std::left << std::setw(10) << "TOTAL"
+              << std::right << std::setw(26) << formatCurrency(grandIn)
+              << std::setw(26) << formatCurrency(grandOut)
+              << std::setw(26) << formatCurrency(grandIn - grandOut) << "\n";
     std::cout << "========================================================================================\n";
 }
 
@@ -232,6 +232,8 @@ void reportIncomeBreakdownBySource(
     std::cout << "----------------------------------------------------------------------------------------\n";
     std::cout << "  TOTAL INCOME: " << formatCurrency(totalIn) << "\n";
     std::cout << "========================================================================================\n";
+    std::cout.unsetf(std::ios::fixed);
+    std::cout << std::setprecision(6);
 }
 
 void reportExpenseBreakdownByCategory(
@@ -279,4 +281,6 @@ void reportExpenseBreakdownByCategory(
     std::cout << "----------------------------------------------------------------------------------------\n";
     std::cout << "  TOTAL EXPENSE: " << formatCurrency(totalOut) << "\n";
     std::cout << "========================================================================================\n";
+    std::cout.unsetf(std::ios::fixed);
+    std::cout << std::setprecision(6);
 }
