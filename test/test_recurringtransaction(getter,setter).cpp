@@ -5,7 +5,7 @@
 using namespace std;
 
 int main(){
-    RecurringTransaction item(101, Expense, 202, 1, 3500000.0, Date(1,10,2026), Date(), "", "Tien thue nha");
+    RecurringTransaction item(101, Expense, 202, 1, 3500000.0, Date(1,10,2026), Date(), false, "", "Tien thue nha");
     assert(item.getId() == 101);
     assert(item.getType() == Expense);
     assert(item.getSourceOrCatId() == 202);

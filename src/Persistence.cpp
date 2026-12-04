@@ -212,7 +212,8 @@ bool loadDataFromFile(
         if (!readString(in, lastApplied)) return false;
         if (!readString(in, desc)) return false;
         TransactionType tType = (typeInt == 1) ? Income : Expense;
-        newRecurring.push(RecurringTransaction(id, tType, srcCatId, wId, amt, startDt, endDt, lastApplied, desc));
+        bool hasEnd = (!endDt.isEqual(Date()) && !endDt.isEqual(Date(1, 1, 1900)));
+        newRecurring.push(RecurringTransaction(id, tType, srcCatId, wId, amt, startDt, endDt, hasEnd, lastApplied, desc));
     }
 
     wallets = newWallets;

@@ -70,9 +70,9 @@ void printRecurringTransactionsTable(
         return;
     }
 
-    std::cout << Color::CYAN << "+------+-----------+------------------------+----------------------+------------------------+--------------+--------------+----------------------------+\n";
-    std::cout << "|  ID  | Type      | Category / Source      | Wallet               | Amount (VND)           | Start Date   | Last Applied | Description                |\n";
-    std::cout << "+------+-----------+------------------------+----------------------+------------------------+--------------+--------------+----------------------------+\n" << Color::RESET;
+    std::cout << Color::CYAN << "+------+---------+----------------------+------------------+----------------------+------------+------------+----------+----------------------+\n";
+    std::cout << "|  ID  | Type    | Category / Source    | Wallet           | Amount (VND)         | Start Date | End Date   | Last Run | Description          |\n";
+    std::cout << "+------+---------+----------------------+------------------+----------------------+------------+------------+----------+----------------------+\n" << Color::RESET;
 
     for (int i = 0; i < size; i++) {
         const RecurringTransaction& tx = list[i];
@@ -80,24 +80,26 @@ void printRecurringTransactionsTable(
         std::string rawCatName = (typeStr == "INCOME")
             ? getSourceNameById(tx.getSourceOrCatId(), sources)
             : getCategoryNameById(tx.getSourceOrCatId(), categories);
-        std::string catName = truncateStr(rawCatName, 22);
-        std::string walletName = truncateStr(getWalletNameById(tx.getWalletId(), wallets), 20);
+        std::string catName = truncateStr(rawCatName, 20);
+        std::string walletName = truncateStr(getWalletNameById(tx.getWalletId(), wallets), 16);
         std::string startDateStr = tx.getStartDate().toString();
+        std::string endDateStr = tx.getHasEndDate() ? tx.getEndDate().toString() : "Ongoing";
         std::string lastAppliedStr = tx.getLastAppliedMonth().empty() ? "N/A" : tx.getLastAppliedMonth();
-        std::string descStr = truncateStr(tx.getDescription(), 26);
+        std::string descStr = truncateStr(tx.getDescription(), 20);
         std::string amountStr = formatCurrency(tx.getAmount());
 
         const char* typeColor = (tx.getType() == Income) ? Color::GREEN : Color::RED;
 
         std::cout << Color::CYAN << "| " << Color::YELLOW << std::right << std::setw(4) << tx.getId() << Color::RESET << Color::CYAN << " | "
-                  << Color::BOLD << typeColor << std::left << std::setw(9) << typeStr << Color::RESET << Color::CYAN << " | "
-                  << Color::WHITE << std::left << std::setw(22) << catName << Color::RESET << Color::CYAN << " | "
-                  << Color::WHITE << std::left << std::setw(20) << walletName << Color::RESET << Color::CYAN << " | "
-                  << Color::BOLD << typeColor << std::right << std::setw(22) << amountStr << Color::RESET << Color::CYAN << " | "
-                  << Color::WHITE << std::left << std::setw(12) << startDateStr << Color::RESET << Color::CYAN << " | "
-                  << Color::GRAY << std::left << std::setw(12) << lastAppliedStr << Color::RESET << Color::CYAN << " | "
-                  << Color::GRAY << std::left << std::setw(26) << descStr << Color::RESET << Color::CYAN << " |\n" << Color::RESET;
+                  << Color::BOLD << typeColor << std::left << std::setw(7) << typeStr << Color::RESET << Color::CYAN << " | "
+                  << Color::WHITE << std::left << std::setw(20) << catName << Color::RESET << Color::CYAN << " | "
+                  << Color::WHITE << std::left << std::setw(16) << walletName << Color::RESET << Color::CYAN << " | "
+                  << Color::BOLD << typeColor << std::right << std::setw(20) << amountStr << Color::RESET << Color::CYAN << " | "
+                  << Color::WHITE << std::left << std::setw(10) << startDateStr << Color::RESET << Color::CYAN << " | "
+                  << Color::WHITE << std::left << std::setw(10) << endDateStr << Color::RESET << Color::CYAN << " | "
+                  << Color::GRAY << std::left << std::setw(8) << lastAppliedStr << Color::RESET << Color::CYAN << " | "
+                  << Color::GRAY << std::left << std::setw(20) << descStr << Color::RESET << Color::CYAN << " |\n" << Color::RESET;
     }
 
-    std::cout << Color::CYAN << "+------+-----------+------------------------+----------------------+------------------------+--------------+--------------+----------------------------+\n" << Color::RESET;
+    std::cout << Color::CYAN << "+------+---------+----------------------+------------------+----------------------+------------+------------+----------+----------------------+\n" << Color::RESET;
 }

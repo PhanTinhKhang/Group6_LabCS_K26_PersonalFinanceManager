@@ -242,7 +242,7 @@ bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
         read_date(cur, date2, fin);
         str1 = read_string(cur, fin);
         str2 = read_string(cur, fin);
-        Recur.push(RecurringTransaction(num1, num4, num2, num3, dou1, date1, date2, str1, str2));
+        Recur.push(RecurringTransaction(num1, num4, num2, num3, dou1, date1, date2, true, str1, str2));
     }
     bool check = fin.good();
     fin.close();

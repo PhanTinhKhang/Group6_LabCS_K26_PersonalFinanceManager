@@ -53,16 +53,16 @@ int main() {
 
     cout << "\n>>> [TEST 2.2] In danh sach giao dich dinh ky hop le:\n";
     DynamicArray<RecurringTransaction> recurringList;
-    recurringList.push(RecurringTransaction(101, Expense, 202, 1, 3500000.0, Date(1, 10, 2026), Date(), "10/2026", "Tien thue nha"));
-    recurringList.push(RecurringTransaction(102, Income, 101, 1, 15000000.0, Date(5, 10, 2026), Date(), "10/2026", "Luong thang 10"));
-    recurringList.push(RecurringTransaction(103, Expense, 201, 3, 250000.0, Date(10, 10, 2026), Date(), "", "Goi cuoc internet"));
-    recurringList.push(RecurringTransaction(104, Expense, 203, 2, 500000.0, Date(15, 10, 2026), Date(15, 10, 2027), "09/2026", "Tien an tap the"));
+    recurringList.push(RecurringTransaction(101, Expense, 202, 1, 3500000.0, Date(1, 10, 2026), Date(), false, "10/2026", "Tien thue nha"));
+    recurringList.push(RecurringTransaction(102, Income, 101, 1, 15000000.0, Date(5, 10, 2026), Date(), false, "10/2026", "Luong thang 10"));
+    recurringList.push(RecurringTransaction(103, Expense, 201, 3, 250000.0, Date(10, 10, 2026), Date(), false, "", "Goi cuoc internet"));
+    recurringList.push(RecurringTransaction(104, Expense, 203, 2, 500000.0, Date(15, 10, 2026), Date(15, 10, 2027), true, "09/2026", "Tien an tap the"));
     printRecurringTransactionsTable(recurringList, wallets, categories, sources);
 
     cout << "\n>>> [TEST 2.3] In giao dich dinh ky co ID Vi hoac Danh muc KHONG TON TAI:\n";
     DynamicArray<RecurringTransaction> unknownRecurring;
-    unknownRecurring.push(RecurringTransaction(105, Expense, 999, 999, 700000.0, Date(1, 11, 2026), Date(), "", "Chi phi chua xac dinh"));
-    unknownRecurring.push(RecurringTransaction(106, Income, 888, 2, 1200000.0, Date(5, 11, 2026), Date(), "10/2026", "Nguon thu chua xac dinh"));
+    unknownRecurring.push(RecurringTransaction(105, Expense, 999, 999, 700000.0, Date(1, 11, 2026), Date(), false, "", "Chi phi chua xac dinh"));
+    unknownRecurring.push(RecurringTransaction(106, Income, 888, 2, 1200000.0, Date(5, 11, 2026), Date(), false, "10/2026", "Nguon thu chua xac dinh"));
     printRecurringTransactionsTable(unknownRecurring, wallets, categories, sources);
 
     cout << "\n========================================================================================\n";

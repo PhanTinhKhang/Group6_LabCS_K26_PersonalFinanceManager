@@ -20,11 +20,11 @@ int main() {
     DynamicArray<RecurringTransaction> recurringList;
     DynamicArray<ExpenseCategory> categories;
     DynamicArray<IncomeSource> sources;
-    recurringList.push(RecurringTransaction(1, Income, 101, 1, 15000000.0, Date(1, 10, 2026), Date(), "10/2026", "Luong hang thang"));
-    recurringList.push(RecurringTransaction(2, Expense, 202, 1, 3500000.0, Date(1, 10, 2026), Date(31, 12, 2026), "10/2026", "Tien thue nha"));
-    recurringList.push(RecurringTransaction(3, Expense, 201, 2, 250000.0, Date(1, 10, 2026), Date(), "10/2026", "Goi cuoc internet"));
-    recurringList.push(RecurringTransaction(4, Expense, 203, 1, 500000.0, Date(1, 12, 2026), Date(), "", "Dang ky tap Gym"));
-    recurringList.push(RecurringTransaction(5, Expense, 204, 1, 200000.0, Date(1, 1, 2026), Date(30, 9, 2026), "09/2026", "Bao hiem xe"));
+    recurringList.push(RecurringTransaction(1, Income, 101, 1, 15000000.0, Date(1, 10, 2026), Date(), false, "10/2026", "Luong hang thang"));
+    recurringList.push(RecurringTransaction(2, Expense, 202, 1, 3500000.0, Date(1, 10, 2026), Date(31, 12, 2026), true, "10/2026", "Tien thue nha"));
+    recurringList.push(RecurringTransaction(3, Expense, 201, 2, 250000.0, Date(1, 10, 2026), Date(), false, "10/2026", "Goi cuoc internet"));
+    recurringList.push(RecurringTransaction(4, Expense, 203, 1, 500000.0, Date(1, 12, 2026), Date(), false, "", "Dang ky tap Gym"));
+    recurringList.push(RecurringTransaction(5, Expense, 204, 1, 200000.0, Date(1, 1, 2026), Date(30, 9, 2026), true, "09/2026", "Bao hiem xe"));
     sources.push(IncomeSource(101,"Luong hang thang"));
     categories.push(ExpenseCategory(201, "Internet & Utilities"));
     categories.push(ExpenseCategory(202, "Housing / Rent"));
