@@ -96,22 +96,60 @@
 
 ---
 
+### Week 4 & 5: Cross-Module Bug Fixes, Portability Standardization & Data Integrity
+
+- **Branch:** `main`
+
+#### Tasks Completed:
+
+- [x] **Portability & Build Hygiene (`fix(build)`):**
+  - Renamed `include/dynamicArray.h` to `include/DynamicArray.h` in the Git index and standardized `#include "DynamicArray.h"` casing across `include/ExpenseCategory.h`, `include/IncomeSource.h`, `include/FileStorage.h`, `include/WalletTransferUI.h`, and `test/test_ExpenseCategory_and_IncomeSource.cpp`.
+  - Replaced non-standard `<bits/stdc++.h>` with explicit standard C++ headers (`<iostream>`, `<iomanip>`, `<sstream>`, `<ctime>`, `<string>`) across `include/`, `src/`, and `test/`.
+  - Removed `using namespace std;` from header files (`DynamicArray.h`, `ExpenseCategory.h`, `IncomeSource.h`) and qualified `std::` symbols.
+  - Updated local `.vscode/tasks.json` and added `Makefile` for multi-file project compilation (`-std=c++17 -Wall -Wextra -Iinclude`).
+- [x] **Core Safety & Input Synchronization (`fix(core)`):**
+  - Added `const` overloads (`operator[] const`, `getSize() const`) and bounds/empty guards (`insert`, `pop`) in `include/DynamicArray.h`.
+  - Fixed `pauseScreen()` in `src/Dashboard.cpp` to consume the full line with `std::getline` instead of `std::cin.get()`.
+  - Generalized zero-balance acceptance in `readNonNegativeBalance()` (`src/NavigationFlow.cpp`), synchronized `parseDouble()` rounding to 2 decimal places (`src/InputValidator.cpp` and `test/test_validator.cpp`), and added a `readInt` overload with custom error prompts.
+- [x] **Recurring Engine & Table Fixes (`fix(recurring)`):**
+  - Added explicit `bool hasEndDate` to `RecurringTransaction` (`include/RecurringTransaction.h`, `src/RecurringTransaction.cpp`) to replace ambiguous sentinel dates for ongoing rules, and separated console prints from core logic helpers.
+  - Fixed the expired-rule removal loop in `src/RecurringManager.cpp` to avoid out-of-bounds access and skipped entries when calling `pop(i)`, clamped recurring execution days to valid days in the active month, and restored `std::cout` formatting flags.
+  - Added the `End Date` column (`Ongoing` / `DD/MM/YYYY`) to `printRecurringTransactionsTable()` in `src/TransactionList.cpp` and synchronized all callers.
+- [x] **Referential Integrity & UI/Statistics Cleanup (`fix(ui,integrity)`):**
+  - Updated `handleWalletManagement()` and `handleMasterDataManagement()` (`include/NavigationFlow.h`, `src/NavigationFlow.cpp`, `src/main.cpp`) to block deleting Wallets, Expense Categories, or Income Sources referenced by historical `Transaction` records, and automatically remove linked `RecurringTransaction` rules when deleting unreferenced master items.
+  - Checked `bool` return values of `add()` and `del()` in Master Data Management to report accurate `[SUCCESS]` / `[ERROR]` messages, and reused `createRecurringTransaction()` / `deleteRecurringTransaction()` in the recurring UI flow.
+  - Updated `src/Statistics.cpp` to display context-specific year input errors, omit the minus sign on zero expenses, align the multi-year overview table to 88 columns, and reset `std::cout` fixed-precision flags.
+  - Verified full compilation (`-std=c++17 -Wall -Wextra`), 12/12 unit test suites, and end-to-end CLI smoke tests.
+
+#### Key Commits / PRs:
+
+- `e8b87b4` — `fix(build): normalize DynamicArray.h casing and use standard C++ headers`
+- `7e6552d` — `fix(core): harden DynamicArray bounds, fix pauseScreen buffer and sync input validation`
+- `c1dae4e` — `fix(recurring): add explicit hasEndDate flag, fix expiration removal loop and day clamping`
+- `ddd3b00` — `fix(ui,integrity): guard transaction links on delete, check Master Data results and align Statistics`
+
+---
+
 ## Cumulative Contributions & File Registry
 
-| File / Component                                              | Type              | Responsibility / Description                                                  |
-| :------------------------------------------------------------ | :---------------- | :---------------------------------------------------------------------------- |
-| `include/DynamicArray.h`                                      | Header (Template) | Custom generic dynamic array engine (non-STL) with Rule of Three              |
-| `test/test_dynamicarray01.cpp`                                | Test Source       | Unit tests for dynamic array operations                                       |
-| `include/Date.h`                                              | Header            | Declaration of encapsulated `Date` class & utilities                          |
-| `src/Date.cpp`                                                | Source            | Implementation of calendar logic, validation, comparisons, and parsing        |
-| `test/test_date_full.cpp`                                     | Test Source       | Complete test suite for `Date` and `DynamicArray<Date>` integration           |
-| `include/Wallet.h`                                            | Header            | Wallet entity (`int` ID) & CRUD function declarations                         |
-| `src/Wallet.cpp`                                              | Source            | Implementation of Wallet CRUD, `getTotalBalance()`, and table formatting      |
-| `test/test_wallet_crud.cpp`                                   | Test Source       | Unit tests for Wallet CRUD operations and edge cases                          |
-| `include/Transaction.h` & `src/Transaction.cpp`               | Header / Source   | Transaction entity (`int` IDs, `Date` type) and `printTrans()` implementation |
-| `include/RecurringTransaction.h` & `src/RecurringManager.cpp` | Header / Source   | Standardized `int` IDs and `Date` integration for recurring transactions      |
-| `include/IncomeRecord.h` & `src/IncomeRecord.cpp`             | Header / Source   | Refactored `int` ID validation, `Date` integration, and buffer handling       |
-| `include/ExpenseRecord.h` & `src/ExpenseRecord.cpp`           | Header / Source   | Refactored `int` ID validation, `Date` integration, and buffer handling       |
-| `include/Dashboard.h` & `src/Dashboard.cpp`                   | Header / Source   | Fixed include casing and `int` ID string formatting for CLI table             |
-| `src/main.cpp`                                                | Source            | Main entrypoint integrating all headers and primary `DynamicArray` containers |
-| `IndividualReadme/PhanTinhKhang_README.md`                    | Documentation     | Personal weekly log and milestone tracker                                     |
+| File / Component                                              | Type              | Responsibility / Description                                                      |
+| :------------------------------------------------------------ | :---------------- | :-------------------------------------------------------------------------------- |
+| `include/DynamicArray.h`                                      | Header (Template) | Custom generic dynamic array engine (non-STL) with Rule of Three and bounds check |
+| `test/test_dynamicarray01.cpp`                                | Test Source       | Unit tests for dynamic array operations                                           |
+| `include/Date.h`                                              | Header            | Declaration of encapsulated `Date` class & utilities                              |
+| `src/Date.cpp`                                                | Source            | Implementation of calendar logic, validation, comparisons, and parsing            |
+| `test/test_date_full.cpp`                                     | Test Source       | Complete test suite for `Date` and `DynamicArray<Date>` integration               |
+| `include/Wallet.h`                                            | Header            | Wallet entity (`int` ID) & CRUD function declarations                             |
+| `src/Wallet.cpp`                                              | Source            | Implementation of Wallet CRUD, `getTotalBalance()`, and table formatting          |
+| `test/test_wallet_crud.cpp`                                   | Test Source       | Unit tests for Wallet CRUD operations and edge cases                              |
+| `include/Transaction.h` & `src/Transaction.cpp`               | Header / Source   | Transaction entity (`int` IDs, `Date` type) and `printTrans()` implementation     |
+| `include/RecurringTransaction.h` & `src/RecurringManager.cpp` | Header / Source   | `hasEndDate` flag, safe expiration removal loop, and month-day clamping           |
+| `src/RecurringTransaction.cpp` & `src/TransactionList.cpp`    | Source            | Recurring CRUD alignment and `End Date` column rendering                          |
+| `include/IncomeRecord.h` & `src/IncomeRecord.cpp`             | Header / Source   | Refactored `int` ID validation, `Date` integration, and buffer handling           |
+| `include/ExpenseRecord.h` & `src/ExpenseRecord.cpp`           | Header / Source   | Refactored `int` ID validation, `Date` integration, and buffer handling           |
+| `include/Dashboard.h` & `src/Dashboard.cpp`                   | Header / Source   | Fixed include casing, `int` ID formatting, and `pauseScreen()` line handling      |
+| `include/InputValidator.h` & `src/InputValidator.cpp`         | Header / Source   | 2-decimal `parseDouble()` alignment and custom-error `readInt()` overload         |
+| `include/NavigationFlow.h` & `src/NavigationFlow.cpp`         | Header / Source   | Reference-integrity checks on deletion, Master Data checks, and recurring flow    |
+| `src/Statistics.cpp`                                          | Source            | Year prompt validation, zero-expense formatting, and 88-column alignment          |
+| `src/main.cpp`                                                | Source            | Main entrypoint integrating all modules and primary `DynamicArray` containers     |
+| `IndividualReadme/PhanTinhKhang_README.md`                    | Documentation     | Personal weekly log and milestone tracker                                         |
