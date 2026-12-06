@@ -34,6 +34,13 @@ void handleWalletManagement(
     DynamicArray<Transaction>& transactions,
     DynamicArray<RecurringTransaction>& recurringList
 );
+//Add transaction management
+void handleManageTransactions(
+    DynamicArray<Wallet>& wallets,
+    DynamicArray<ExpenseCategory>& categories,
+    DynamicArray<IncomeSource>& sources,
+    DynamicArray<Transaction>& transactions
+);
 
 void handleMasterDataManagement(
     DynamicArray<ExpenseCategory>& categories,

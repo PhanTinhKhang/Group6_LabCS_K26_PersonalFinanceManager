@@ -6,6 +6,8 @@
 #include "../include/UITheme.h"
 #include "../include/Statistics.h"
 #include "../include/WalletTransferUI.h"
+#include "../include/EditTransaction.h"
+#include <iomanip>
 #include <iostream>
 
 static int readSubmenuChoice(const std::string& prompt, int minChoice, int maxChoice) {
@@ -587,6 +589,193 @@ void handlePersistence(
     }
 }
 
+static void printFilteredTransactionsTable(
+    DynamicArray<int>& idx,
+    DynamicArray<Transaction>& tr,
+    DynamicArray<Wallet>& wallets,
+    DynamicArray<ExpenseCategory>& categories,
+    DynamicArray<IncomeSource>& sources
+) {
+    std::cout << "\n" << Color::CYAN << "+------+------------+---------+----------------------+--------------------+----------------------+--------------------------+\n";
+    std::cout << "| No.  | Date       | Type    | Category/Source      | Wallet             | Amount               | Description              |\n";
+    std::cout << "+------+------------+---------+----------------------+--------------------+----------------------+--------------------------+\n" << Color::RESET;
+
+    for (int k = 0; k < idx.getSize(); ++k) {
+        Transaction& t = tr[idx[k]];
+        bool inc = (t.get_TYPE() == Income);
+        std::string name = inc ? getSourceNameById(t.get_SOURCE_OR_CATEGORY_ID(), sources)
+                               : getCategoryNameById(t.get_SOURCE_OR_CATEGORY_ID(), categories);
+        
+        std::string typeColor = inc ? Color::GREEN : Color::RED;
+        std::string typeLabel = inc ? "INCOME" : "EXPENSE";
+
+        std::cout << Color::CYAN << "| " << Color::RESET << std::left << std::setw(4) << (idx[k] + 1) << Color::CYAN << " | "
+                  << Color::WHITE << std::setw(10) << t.get_DATE().toString() << Color::CYAN << " | "
+                  << typeColor << std::setw(7) << typeLabel << Color::CYAN << " | "
+                  << Color::WHITE << std::setw(20) << name << Color::CYAN << " | "
+                  << Color::YELLOW << std::setw(18) << getWalletNameById(t.get_WALLET(), wallets) << Color::CYAN << " | "
+                  << Color::BOLD << typeColor << std::right << std::setw(20) << formatCurrency(t.get_AMOUNT()) << Color::CYAN << " | "
+                  << Color::WHITE << std::left << std::setw(24) << t.get_DESC() << Color::CYAN << " |\n" << Color::RESET;
+    }
+
+    std::cout << Color::CYAN << "+------+------------+---------+----------------------+--------------------+----------------------+--------------------------+\n" << Color::RESET;
+}
+
+static bool isIndexInList(DynamicArray<int>& idx, int value) {
+    for (int k = 0; k < idx.getSize(); ++k) {
+        if (idx[k] == value) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void handleManageTransactions(
+    DynamicArray<Wallet>& wallets,
+    DynamicArray<ExpenseCategory>& categories,
+    DynamicArray<IncomeSource>& sources,
+    DynamicArray<Transaction>& transactions
+) {
+    clearScreen();
+    printHeader("MANAGE TRANSACTIONS (EDIT / DELETE)");
+
+    if (transactions.getSize() == 0) {
+        std::cout << " " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " There are no transactions recorded yet.\n";
+        pauseScreen();
+        return;
+    }
+
+    std::cout << "  " << Color::CYAN << "[1]" << Color::RESET << " Show All Transactions\n";
+    std::cout << "  " << Color::CYAN << "[2]" << Color::RESET << " Filter by Wallet\n";
+    std::cout << "  " << Color::CYAN << "[3]" << Color::RESET << " Filter by Date Range\n";
+    std::cout << "  " << Color::CYAN << "[4]" << Color::RESET << " Filter by Income Source / Expense Category\n";
+    std::cout << "  " << Color::BOLD << Color::RED << "[0]" << Color::RESET << " Return to Dashboard\n";
+    std::cout << Color::CYAN << "----------------------------------------------------------------------------------------\n" << Color::RESET;
+
+    int mode = readSubmenuChoice("  ▸ Select filter option (0 - 4): ", 0, 4);
+    if (mode == 0) {
+        return;
+    }
+
+    DynamicArray<int> idx;
+    if (mode == 1) {
+        for (int i = 0; i < transactions.getSize(); ++i) {
+            idx.push(i);
+        }
+    } else if (mode == 2) {
+        viewWallets(wallets);
+        int id = 0;
+        readInt(" Enter Wallet ID: ", id);
+        idx = findByWallet(transactions, id);
+    } else if (mode == 3) {
+        Date from, to;
+        readDate(" Enter From Date (DD/MM/YYYY): ", from);
+        readDate(" Enter To Date (DD/MM/YYYY): ", to);
+        if (to.isBefore(from)) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " 'To' date cannot be earlier than 'From' date.\n";
+            pauseScreen();
+            return;
+        }
+        idx = findByDateRange(transactions, from, to);
+    } else {
+        int type = readSubmenuChoice(" Type ([1] Income, [2] Expense): ", 1, 2);
+        if (type == 1) {
+            view(sources);
+        } else {
+            view(categories);
+        }
+        int id = 0;
+        readInt(" Enter Source / Category ID: ", id);
+        idx = findBySourceOrCategory(transactions, type == 1 ? Income : Expense, id);
+    }
+
+    if (idx.getSize() == 0) {
+        std::cout << "\n " << Color::YELLOW << "[INFO]" << Color::RESET << " No matching transactions found.\n";
+        pauseScreen();
+        return;
+    }
+
+    printFilteredTransactionsTable(idx, transactions, wallets, categories, sources);
+
+    std::cout << "\n  " << Color::CYAN << "[1]" << Color::RESET << " Edit a Transaction\n";
+    std::cout << "  " << Color::CYAN << "[2]" << Color::RESET << " Delete a Transaction\n";
+    std::cout << "  " << Color::BOLD << Color::RED << "[0]" << Color::RESET << " Return to Dashboard\n";
+    std::cout << Color::CYAN << "----------------------------------------------------------------------------------------\n" << Color::RESET;
+
+    int action = readSubmenuChoice("  ▸ Select action (0 - 2): ", 0, 2);
+    if (action == 0) {
+        return;
+    }
+
+    int no = 0;
+    readInt(" Enter Transaction No. from the table: ", no);
+    if (!isIndexInList(idx, no - 1)) {
+        std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " That transaction number is not listed in the table above.\n";
+        pauseScreen();
+        return;
+    }
+    int index = no - 1;
+
+    if (action == 1) {
+        Transaction& t = transactions[index];
+        Date newDate;
+        int newCat = 0;
+        double newAmount = 0.0;
+
+        readDate(" Enter New Date (DD/MM/YYYY): ", newDate);
+        if (t.get_TYPE() == Income) {
+            view(sources);
+            readInt(" Enter New Income Source ID: ", newCat);
+        } else {
+            view(categories);
+            readInt(" Enter New Expense Category ID: ", newCat);
+        }
+        readDouble(" Enter New Amount (VND): ", newAmount);
+
+        std::cout << " Enter New Description (or press [Enter] to keep current): ";
+        std::string desc;
+        std::getline(std::cin, desc);
+        desc = trimInput(desc);
+        if (desc.empty()) {
+            desc = t.get_DESC();
+        }
+
+        // Đã chỉnh đúng thứ tự tham số: (transactions, sources, categories, wallets, ...)
+        EditTransactionResult r = editTransaction(transactions, sources, categories, wallets,
+                                                  index, newDate, newCat, newAmount, desc);
+        if (r == EDIT_TRANS_SUCCEEDED) {
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction updated successfully!\n";
+        } else if (r == EDIT_TRANS_INVALID_INDEX) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Invalid transaction number.\n";
+        } else if (r == EDIT_TRANS_INVALID_AMOUNT) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Amount must be a positive number.\n";
+        } else if (r == EDIT_TRANS_WALLET_NOT_FOUND) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Wallet of this transaction no longer exists.\n";
+        } else if (r == EDIT_TRANS_INVALID_SOURCE) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Source or Category ID not found.\n";
+        } else if (r == EDIT_TRANS_INSUFFICIENT_FUNDS) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Wallet balance would become negative.\n";
+        }
+    } else {
+        int sure = readSubmenuChoice(" Are you sure you want to delete this transaction? ([1] Yes, [0] No): ", 0, 1);
+        if (sure == 0) {
+            return;
+        }
+        DeleteTransactionResult r = deleteTransaction(transactions, wallets, index);
+        if (r == DEL_TRANS_SUCCEEDED) {
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction deleted and wallet balance restored!\n";
+        } else if (r == DEL_TRANS_INVALID_INDEX) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Invalid transaction number.\n";
+        } else if (r == DEL_TRANS_WALLET_NOT_FOUND) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Wallet of this transaction no longer exists.\n";
+        } else if (r == DEL_TRANS_CANNOT_REVERSE) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete: the wallet no longer has enough balance to reverse this income.\n";
+        }
+    }
+    pauseScreen();
+}
+
+
 void shutdownApp(
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
@@ -599,6 +788,6 @@ void shutdownApp(
 }
 
 void handleInvalidChoice() {
-    std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Invalid selection. Please enter a valid number from 0 to 7.\n";
+    std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Invalid selection. Please enter a valid number from 0 to 8.\n";
     pauseScreen();
 }
