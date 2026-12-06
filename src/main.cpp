@@ -34,6 +34,9 @@ int main() {
             case MenuAction::MANAGE_WALLETS:
                 handleWalletManagement(wallets, transactions, recurringList);
                 break;
+            case MenuAction::MANAGE_TRANSACTIONS:
+                handleManageTransactions(wallets, categories, sources, transactions);
+                 break;
             case MenuAction::MANAGE_MASTER_DATA:
                 handleMasterDataManagement(categories, sources, transactions, recurringList);
                 break;
