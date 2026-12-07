@@ -111,15 +111,17 @@ void renderDashboard(DynamicArray<Wallet>& wallets) {
               << Color::GRAY << std::left << std::setw(52) << "Record daily purchase, bill or expenditure" << Color::RESET << Color::CYAN << "│\n";
     std::cout << "│    " << Color::CYAN << "[3]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Wallet Management" << Color::RESET
               << Color::GRAY << std::left << std::setw(52) << "View, create, edit or remove wallet accounts" << Color::RESET << Color::CYAN << "│\n";
+/*Add*/    std::cout << "│    " << Color::CYAN << "[4]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Manage Transactions" << Color::RESET
+              << Color::GRAY << std::left << std::setw(52) << "View, filter, edit or delete recorded transactions" << Color::RESET << Color::CYAN << "│\n";
     std::cout << "│" << std::string(86, ' ') << "│\n";
     std::cout << "│  " << Color::GRAY << "ANALYTICS & AUTOMATION" << Color::CYAN << std::string(62, ' ') << "│\n";
-    std::cout << "│    " << Color::CYAN << "[4]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Master Data Management" << Color::RESET
+    std::cout << "│    " << Color::CYAN << "[5]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Master Data Management" << Color::RESET
               << Color::GRAY << std::left << std::setw(52) << "Configure expense categories and income sources" << Color::RESET << Color::CYAN << "│\n";
-    std::cout << "│    " << Color::CYAN << "[5]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Recurring Transactions" << Color::RESET
+    std::cout << "│    " << Color::CYAN << "[6]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Recurring Transactions" << Color::RESET
               << Color::GRAY << std::left << std::setw(52) << "Set up automated monthly recurring rules" << Color::RESET << Color::CYAN << "│\n";
-    std::cout << "│    " << Color::CYAN << "[6]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Financial Analytics" << Color::RESET
+    std::cout << "│    " << Color::CYAN << "[7]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Financial Analytics" << Color::RESET
               << Color::GRAY << std::left << std::setw(52) << "Generate monthly, wallet and multi-year reports" << Color::RESET << Color::CYAN << "│\n";
-    std::cout << "│    " << Color::CYAN << "[7]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Save & Load Data" << Color::RESET
+    std::cout << "│    " << Color::CYAN << "[8]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Save & Load Data" << Color::RESET
               << Color::GRAY << std::left << std::setw(52) << "Binary file storage persistence and backups" << Color::RESET << Color::CYAN << "│\n";
     std::cout << "│" << std::string(86, ' ') << "│\n";
     std::cout << "│  " << Color::GRAY << "SYSTEM" << Color::CYAN << std::string(78, ' ') << "│\n";
@@ -129,7 +131,7 @@ void renderDashboard(DynamicArray<Wallet>& wallets) {
 }
 
 MenuAction promptMenuChoice() {
-    std::cout << "\n  " << Color::BOLD << Color::CYAN << "▸" << Color::RESET << " Select an option [0 - 7]: ";
+    std::cout << "\n  " << Color::BOLD << Color::CYAN << "▸" << Color::RESET << " Select an option [0 - 8]: ";
     int choice;
     if (!(std::cin >> choice)) {
         if (std::cin.eof()) {
@@ -142,7 +144,7 @@ MenuAction promptMenuChoice() {
     }
     std::string remainder;
     std::getline(std::cin, remainder);
-    if (choice >= 0 && choice <= 7) {
+    if (choice >= 0 && choice <= 8) {
         return static_cast<MenuAction>(choice);
     }
     return MenuAction::INVALID;
