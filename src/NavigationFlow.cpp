@@ -85,7 +85,11 @@ void initializeApp(
         seedDefaultData(wallets, categories, sources);
     }
     clearScreen();
+    bool hadRecurring = (recurringList.getSize() > 0);
     processRecurringTransactions(recurringList, transactions, wallets);
+    if (hadRecurring) {
+        pauseScreen();
+    }
 }
 
 void handleRecordIncome(
@@ -783,8 +787,11 @@ void shutdownApp(
     DynamicArray<Transaction>& transactions,
     DynamicArray<RecurringTransaction>& recurringList
 ) {
-    saveDataToFile(DATA_FILE, wallets, categories, sources, transactions, recurringList);
-    std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " All financial data saved. Exiting Personal Finance Manager. Goodbye!\n";
+    if (saveDataToFile(DATA_FILE, wallets, categories, sources, transactions, recurringList)) {
+        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " All financial data saved. Exiting Personal Finance Manager. Goodbye!\n";
+    } else {
+        std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to save financial data to '" << DATA_FILE << "'.\n";
+    }
 }
 
 void handleInvalidChoice() {
