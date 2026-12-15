@@ -1,9 +1,20 @@
 #include "../include/Dashboard.h"
 #include "../include/UITheme.h"
+#include "../include/InputValidator.h"
 #include <iostream>
 #include <iomanip>
 #include <cmath>
 #include <cstdlib>
+static bool parseChoice(const std::string& input, int& output) {
+    std::string new_input = trimInput(input);
+    if(new_input.empty() || new_input.size() > 9) return false;
+    for(char c : new_input) {
+        if( c < '0' || c > '9') return false;
+    }
+    if(std::stoi(new_input) < 0) return false;
+    output = std::stoi(new_input);
+    return true;
+}
 
 std::string formatCurrency(double amount) {
     bool negative = (amount < 0.0);
@@ -131,24 +142,23 @@ void renderDashboard(DynamicArray<Wallet>& wallets) {
 }
 
 MenuAction promptMenuChoice() {
-    std::cout << "\n  " << Color::BOLD << Color::CYAN << "▸" << Color::RESET << " Select an option [0 - 8]: ";
-    int choice;
-    if (!(std::cin >> choice)) {
-        if (std::cin.eof()) {
+    while(true) {
+        std::cout << "\n  " << Color::BOLD << Color::CYAN << "▸" << Color::RESET << " Select an option [0 - 8]: ";
+        std::string choice;
+        if (!std::getline(std::cin, choice)) {
             return MenuAction::EXIT;
         }
-        std::cin.clear();
-        std::string discard;
-        std::getline(std::cin, discard);
-        return MenuAction::INVALID;
+
+        int val = 0;
+        if (parseChoice(choice, val) && val >= 0 && val <= 8) {
+            return static_cast<MenuAction>(val);
+        }
+
+        std::cout << "  " << Color::BOLD << Color::RED << "[!]" << Color::RESET 
+                  << " Invalid choice. Please enter a number from [0] to [8].\n";
+        }
     }
-    std::string remainder;
-    std::getline(std::cin, remainder);
-    if (choice >= 0 && choice <= 8) {
-        return static_cast<MenuAction>(choice);
-    }
-    return MenuAction::INVALID;
-}
+
 
 void clearScreen() {
 #ifdef _WIN32
