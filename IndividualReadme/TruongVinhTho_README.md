@@ -34,6 +34,8 @@
 | `test/test_ExpenseCategory_and_IncomeSource` | Test Source   | Test writen function/class                |
 | `IndivisualReadme/TruongVinhTho_README.md`   | Documentation | Personal weekly log and milestone tracker |
 
+## Weekly Actovity Logs
+
 ### Week 2: Declare IncomeSource, ExpenseCategory functions
 
 - **Branch** `main`
@@ -59,6 +61,8 @@
 | `src/ExpenseCategory.cpp`                    | Source        | define add, del,... functions for ExpenseCategory |
 | `test/test_ExpenseCategory_and_IncomeSource` | Test Source   | Test new function                                 |
 | `IndivisualReadme/TruongVinhTho_README.md`   | Documentation | Personal weekly log and milestone tracker         |
+
+## Weekly Actovity Logs
 
 ### Week 3: Declare load and save function.
 
@@ -87,6 +91,8 @@
 | `test/test_filestorage.cpp`                | Test Source   | test save and load function declared in include/FileStorage.h            |
 | `IndivisualReadme/TruongVinhTho_README.md` | Documentation | Personal weekly log and milestone tracker                                |
 
+## Weekly Actovity Logs
+
 ### Week 4: Improve declared function
 
 - **Brach:** `main`
@@ -112,6 +118,8 @@
 | `test/test_filestorage.cpp`                | Test Source   | test save and load function declared in include/FileStorage.h |
 | `IndivisualReadme/TruongVinhTho_README.md` | Documentation | Personal weekly log and milestone tracker                     |
 
+## Weekly Actovity Logs
+
 ### Week 5: Fixing load and save function.
 
 - **Branch:** `new_save_load`
@@ -136,4 +144,34 @@
 | `include/FileStorage.h`                    | Header        | declare function for reading and writing user information to binary file |
 | `src/FileStorage.cpp`                      | Source        | define function for reading and writing user information to binary file  |
 | `test/test_filestorage.cpp`                | Test Source   | test save and load function declared in include/FileStorage.h            |
+| `IndivisualReadme/TruongVinhTho_README.md` | Documentation | Personal weekly log and milestone tracker                                |
+
+## Weekly Actovity Logs
+
+### Week 6: Adding default data setup
+
+- **Branch:** `main`
+
+#### Task completed:
+
+- Declare and implement function for default data setup
+- Resolve conflict in save and load data during run
+- Adding report for AI usage during project
+
+#### Key commits:
+
+- Adding default data setup
+- Report on AI usage during project
+
+---
+
+## Cumulative Contributions & File Registry
+
+| File / Component                           | Type          | Description                                                              |
+| :----------------------------------------- | :------------ | :----------------------------------------------------------------------- |
+| `test/Storage.bin`                         | Binary file   | temporary storing address used to build up save and load function        |
+| `include/FileStorage.h`                    | Header        | declare function for reading and writing user information to binary file |
+| `src/FileStorage.cpp`                      | Source        | define function for reading and writing user information to binary file  |
+| `test/test_filestorage.cpp`                | Test Source   | test save and load function declared in include/FileStorage.h            |
+| `reports/AI_declaraion_TruongVinhTho.md`   | Documentation | Report on AI usage                                                       |
 | `IndivisualReadme/TruongVinhTho_README.md` | Documentation | Personal weekly log and milestone tracker                                |

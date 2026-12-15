@@ -32,7 +32,8 @@ bool loadDataFromFile(
 void seedDefaultData(
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<IncomeSource>& sources
+    DynamicArray<IncomeSource>& sources, DynamicArray<Transaction>& trans,
+    DynamicArray<RecurringTransaction>& recurs
 );
 
 #endif

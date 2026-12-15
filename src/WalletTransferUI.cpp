@@ -4,7 +4,7 @@
 #include "../include/UITheme.h"
 #include <iostream>
 
-void handleWalletsTransfer(DynamicArray<Wallet>& wallets) {
+void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
     clearScreen();
     printHeader("TRANSFER BETWEEN WALLETS");
 
@@ -31,6 +31,7 @@ void handleWalletsTransfer(DynamicArray<Wallet>& wallets) {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transferred " << formatCurrency(amount)
                       << " from '" << getWalletNameById(fromId, wallets)
                       << "' to '" << getWalletNameById(toId, wallets) << "' successfully!\n";
+            hasChange = true;
             break;
 
         case TRANSFER_INSUFFICIENT_FUNDS:

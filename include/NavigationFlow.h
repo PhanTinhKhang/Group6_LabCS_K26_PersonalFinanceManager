@@ -20,33 +20,38 @@ void initializeApp(
 void handleRecordIncome(
     DynamicArray<Wallet>& wallets,
     DynamicArray<IncomeSource>& sources,
-    DynamicArray<Transaction>& transactions
+    DynamicArray<Transaction>& transactions,
+    bool& hasChange
 );
 
 void handleRecordExpense(
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<Transaction>& transactions
+    DynamicArray<Transaction>& transactions,
+    bool& hasChange
 );
 
 void handleWalletManagement(
     DynamicArray<Wallet>& wallets,
     DynamicArray<Transaction>& transactions,
-    DynamicArray<RecurringTransaction>& recurringList
+    DynamicArray<RecurringTransaction>& recurringList,
+    bool& hasChange
 );
 //Add transaction management
 void handleManageTransactions(
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<IncomeSource>& sources,
-    DynamicArray<Transaction>& transactions
+    DynamicArray<Transaction>& transactions,
+    bool& hasChange
 );
 
 void handleMasterDataManagement(
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<IncomeSource>& sources,
     DynamicArray<Transaction>& transactions,
-    DynamicArray<RecurringTransaction>& recurringList
+    DynamicArray<RecurringTransaction>& recurringList,
+    bool& hasChange
 );
 
 void handleRecurringTransactions(
@@ -54,7 +59,8 @@ void handleRecurringTransactions(
     DynamicArray<Transaction>& transactions,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<IncomeSource>& sources
+    DynamicArray<IncomeSource>& sources,
+    bool& hasChange
 );
 
 void handleStatistics(
@@ -69,7 +75,8 @@ void handlePersistence(
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<IncomeSource>& sources,
     DynamicArray<Transaction>& transactions,
-    DynamicArray<RecurringTransaction>& recurringList
+    DynamicArray<RecurringTransaction>& recurringList,
+    bool& hasChange
 );
 
 void shutdownApp(
@@ -78,6 +85,7 @@ void shutdownApp(
     DynamicArray<IncomeSource>& sources,
     DynamicArray<Transaction>& transactions,
     DynamicArray<RecurringTransaction>& recurringList
+
 );
 
 void handleInvalidChoice();

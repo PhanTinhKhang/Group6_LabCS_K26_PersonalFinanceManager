@@ -298,8 +298,7 @@ bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
     std::ifstream fin(filename.c_str(), std::ios::binary);
     if (!fin)
     {
-        default_data(W, Ex, So, Tran, Recur);
-        return true;
+        return false;
     }
 
     char magic[sizeof(FILE_STORAGE_MAGIC)]{};

@@ -4,6 +4,6 @@
 #include "DynamicArray.h"
 #include "Wallet.h"
 
-void handleWalletsTransfer(DynamicArray<Wallet> &wallets);
+void handleWalletsTransfer(DynamicArray<Wallet> &wallets, bool& hasChange);
 
 #endif

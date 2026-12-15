@@ -18,6 +18,8 @@ int main() {
 
     initializeApp(wallets, categories, sources, transactions, recurringList);
 
+    bool hasChange = false;
+
     bool running = true;
     while (running) {
         clearScreen();
@@ -26,28 +28,28 @@ int main() {
 
         switch (action) {
             case MenuAction::RECORD_INCOME:
-                handleRecordIncome(wallets, sources, transactions);
+                handleRecordIncome(wallets, sources, transactions, hasChange);
                 break;
             case MenuAction::RECORD_EXPENSE:
-                handleRecordExpense(wallets, categories, transactions);
+                handleRecordExpense(wallets, categories, transactions, hasChange);
                 break;
             case MenuAction::MANAGE_WALLETS:
-                handleWalletManagement(wallets, transactions, recurringList);
+                handleWalletManagement(wallets, transactions, recurringList, hasChange);
                 break;
             case MenuAction::MANAGE_TRANSACTIONS:
-                handleManageTransactions(wallets, categories, sources, transactions);
+                handleManageTransactions(wallets, categories, sources, transactions, hasChange);
                  break;
             case MenuAction::MANAGE_MASTER_DATA:
-                handleMasterDataManagement(categories, sources, transactions, recurringList);
+                handleMasterDataManagement(categories, sources, transactions, recurringList, hasChange);
                 break;
             case MenuAction::RECURRING_TRANSACTIONS:
-                handleRecurringTransactions(recurringList, transactions, wallets, categories, sources);
+                handleRecurringTransactions(recurringList, transactions, wallets, categories, sources, hasChange);
                 break;
             case MenuAction::STATISTICS_REPORTS:
                 handleStatistics(wallets, categories, sources, transactions);
                 break;
             case MenuAction::PERSISTENCE_SETTINGS:
-                handlePersistence(wallets, categories, sources, transactions, recurringList);
+                handlePersistence(wallets, categories, sources, transactions, recurringList, hasChange);
                 break;
             case MenuAction::EXIT:
                 shutdownApp(wallets, categories, sources, transactions, recurringList);
