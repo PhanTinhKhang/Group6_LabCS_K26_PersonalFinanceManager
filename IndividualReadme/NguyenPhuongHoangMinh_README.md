@@ -126,5 +126,52 @@
 | `test/test_wallet_crud.cpp` | Test Source | Wallet CRUD tests, extended with wallet transfer tests |
 | `IndividualReadme/NguyenPhuongHoangMinh_README.md` | Documentation | Personal weekly log and milestone tracker |
 
+### Week 5: Edit, Delete & Search Transactions
+* **Branch:** `feature/EditTransaction`
+
+#### Tasks Completed:
+- [x] **Edit Transaction:**
+  - Implemented `editTransaction(trans, income, expense, wallets, index, newDate, newSourceId, newAmount, newDesc)`: updates date, source/category, amount and description of a single transaction.
+  - The wallet balance is adjusted by the difference between the new and old amount (added for Income, subtracted for Expense).
+  - Returns an `EditTransactionResult` code (`EDIT_TRANS_SUCCEEDED`, `EDIT_TRANS_INVALID_INDEX`, `EDIT_TRANS_INVALID_AMOUNT`, `EDIT_TRANS_WALLET_NOT_FOUND`, `EDIT_TRANS_INVALID_SOURCE`, `EDIT_TRANS_INSUFFICIENT_FUNDS`); a rejected edit changes neither the transaction nor the wallet.
+- [x] **Delete Transaction:**
+  - Implemented `deleteTransaction(trans, wallets, index)`: removes a transaction and reverses its effect on the wallet (refund for Expense, withdrawal for Income).
+  - Returns a `DeleteTransactionResult` code (`DEL_TRANS_SUCCEEDED`, `DEL_TRANS_INVALID_INDEX`, `DEL_TRANS_WALLET_NOT_FOUND`, `DEL_TRANS_CANNOT_REVERSE`); an Income is not deleted when the wallet no longer has enough money to reverse it.
+- [x] **Search Transactions:**
+  - `findByWallet()`, `findByDateRange()` (uses `Date::isInRange`) and `findBySourceOrCategory()` return the original indices of matching transactions, so edit and delete can use them directly.
+- [x] **Manage Transactions UI:**
+  - Implemented `handleManageTransactions()`: choose a filter (all, wallet, date range, source/category), view the matching table with original numbering, then edit or delete by number; new values are read with the validator and a `[SUCCESS]` / `[ERROR]` message matches the result code.
+- [x] **Testing:**
+  - Built `test/test_edit_transaction.cpp` covering edit (Income/Expense up, balance adjusted by the difference), rejected edits (insufficient funds, invalid index/amount/source, nothing changed), delete (refund, reverse income, cannot reverse), and the three search functions.
+
 ---
-**Update date: 27/11/2026**
+
+## Cumulative Contributions & File Registry
+
+| File / Component | Type | Responsibility / Description |
+| :--- | :--- | :--- |
+| `include/Wallet.h` | Header | Wallet entity (ID, name, balance, deposit/withdrawal) and `TransferResult` / `transferBetweenWallets` declarations |
+| `src/Wallet.cpp` | Source | `transferBetweenWallets()` added alongside the wallet CRUD |
+| `include/Transaction.h` | Header | Transaction entity and `TransactionType` enum |
+| `src/Transaction.cpp` | Source | `printTrans()` (moved out of header to avoid multiple definitions) |
+| `include/IncomeRecord.h` | Header | Income record function declarations |
+| `src/IncomeRecord.cpp` | Source | Income input and processing |
+| `include/ExpenseRecord.h` | Header | Expense record function declarations |
+| `src/ExpenseRecord.cpp` | Source | Expense input and processing |
+| `include/InputValidator.h` | Header | Parsing, re-prompt and ID existence check declarations |
+| `src/InputValidator.cpp` | Source | Implementation of `parseDate/Int/Double`, `read...`, `exist...` |
+| `include/WalletTransferUI.h` | Header | Declaration of `handleWalletTransfer()` |
+| `src/WalletTransferUI.cpp` | Source | Wallet transfer input and result messages |
+| `include/EditTransaction.h` | Header | `editTransaction`, `deleteTransaction`, search function declarations and result enums |
+| `src/EditTransaction.cpp` | Source | Edit, delete and search logic for transactions |
+| `include/ManageTransactionUI.h` | Header | Declaration of `handleManageTransactions()` |
+| `src/ManageTransactionUI.cpp` | Source | Filter, edit and delete transactions interface |
+| `test/test_WALLET_TRANSACTION.cpp` | Test Source | Tests for Wallet and Transaction |
+| `test/test_income_expense.cpp` | Test Source | Tests for Income/Expense records |
+| `test/test_validator.cpp` | Test Source | Tests for InputValidator |
+| `test/test_wallet_crud.cpp` | Test Source | Wallet CRUD tests, extended with wallet transfer tests |
+| `test/test_edit_transaction.cpp` | Test Source | Tests for edit, delete and search transactions |
+| `IndividualReadme/NguyenPhuongHoangMinh_README.md` | Documentation | Personal weekly log and milestone tracker |
+
+---
+**Update date: 15/12/2026**
