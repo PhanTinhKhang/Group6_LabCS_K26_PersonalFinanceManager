@@ -593,6 +593,12 @@ void handlePersistence(
     }
 }
 
+static std::string fitText(const std::string& text, int maxLen) {
+    if ((int)text.size() <= maxLen) return text;
+    if (maxLen <= 3) return text.substr(0, maxLen);
+    return text.substr(0, maxLen - 3) + "...";
+}
+
 static void printFilteredTransactionsTable(
     DynamicArray<int>& idx,
     DynamicArray<Transaction>& tr,
@@ -616,10 +622,10 @@ static void printFilteredTransactionsTable(
         std::cout << Color::CYAN << "| " << Color::RESET << std::left << std::setw(4) << (idx[k] + 1) << Color::CYAN << " | "
                   << Color::WHITE << std::setw(10) << t.get_DATE().toString() << Color::CYAN << " | "
                   << typeColor << std::setw(7) << typeLabel << Color::CYAN << " | "
-                  << Color::WHITE << std::setw(20) << name << Color::CYAN << " | "
-                  << Color::YELLOW << std::setw(18) << getWalletNameById(t.get_WALLET(), wallets) << Color::CYAN << " | "
+                  << Color::WHITE << std::setw(20) << fitText(name, 20) << Color::CYAN << " | "
+                  << Color::YELLOW << std::setw(18) << fitText(getWalletNameById(t.get_WALLET(), wallets), 18) << Color::CYAN << " | "
                   << Color::BOLD << typeColor << std::right << std::setw(20) << formatCurrency(t.get_AMOUNT()) << Color::CYAN << " | "
-                  << Color::WHITE << std::left << std::setw(24) << t.get_DESC() << Color::CYAN << " |\n" << Color::RESET;
+                  << Color::WHITE << std::left << std::setw(24) << fitText(t.get_DESC(), 24) << Color::CYAN << " |\n" << Color::RESET;
     }
 
     std::cout << Color::CYAN << "+------+------------+---------+----------------------+--------------------+----------------------+--------------------------+\n" << Color::RESET;
