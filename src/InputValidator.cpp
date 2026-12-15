@@ -111,7 +111,7 @@ bool parseDouble(const std::string& input, double& output) {
     for(char c : DecPart) {
         if(c < '0' || c > '9') return false;
     }
-    if(IntPart.size() > 9 || DecPart.size() > 15) return false;
+    if(IntPart.size() > 12 || DecPart.size() > 15) return false;
     double v = IntPart.empty() ? 0.0 : std::stod(IntPart);
     if (!DecPart.empty())
         v += std::stod(DecPart) / std::pow(10, (int)DecPart.size());

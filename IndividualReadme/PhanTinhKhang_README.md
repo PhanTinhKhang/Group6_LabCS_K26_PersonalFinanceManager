@@ -130,6 +130,32 @@
 
 ---
 
+### Week 6: Startup UX, Floating-Point Precision, Large VND Support & Test Stabilization
+
+- **Branch:** `main`
+
+#### Tasks Completed:
+
+- [x] **Startup & Exit Persistence Flow (`15d1e58`):**
+  - Updated `initializeApp()` in `src/NavigationFlow.cpp` to pause with `pauseScreen()` after running `processRecurringTransactions()` when recurring rules exist so users can read the cycle log before clearing to the dashboard.
+  - Updated `shutdownApp()` in `src/NavigationFlow.cpp` to check the `bool` return value of `saveDataToFile()` before printing `[SUCCESS]`, reporting an explicit `[ERROR]` if saving fails.
+  - Rewrote `test/test_recurring_manager.cpp` with dynamic-month `assert` verification and created `test/test_persistence.cpp` to verify persistence round-trips and missing-file handling.
+- [x] **Floating-Point Precision & Large VND Amount Support (`1ef5c1a`):**
+  - Added floating-point tolerance (`0.0001`) and zero-clamping in `Wallet::Withdrawal()` (`include/Wallet.h`) and `editTransaction()` (`src/EditTransaction.cpp`) to avoid false insufficient-balance rejections when draining a wallet to zero.
+  - Added near-zero snapping (`(-0.005, 0.005)` -> `0.0`) in `formatCurrency()` (`src/Dashboard.cpp`) to prevent `-0.00 VND` display artifacts.
+  - Increased the integer-digit limit in `parseDouble()` (`src/InputValidator.cpp`) from 9 to 12 digits (`< 1,000,000,000,000`) to support large VND amounts (1B+ VND).
+- [x] **Filtered Transactions Table Alignment (`a710d6f`):**
+  - Added `fitText()` truncation helper in `src/NavigationFlow.cpp` and applied it to `Category/Source`, `Wallet`, and `Description` columns in `printFilteredTransactionsTable()` to prevent ASCII border misalignment on long strings.
+  - Verified full build (`g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp`) with 0 warnings and 13/14 unit tests passing (`test/test_persistence.cpp` pending `FileStorage::load` missing-file fix).
+
+#### Key Commits / PRs:
+
+- `15d1e58` — `fix: pause startup recurring log, check exit save and add tests`
+- `1ef5c1a` — `fix: handle float precision in balances and allow 12-digit VND amounts`
+- `a710d6f` — `fix: truncate long text columns in filtered transactions table`
+
+---
+
 ## Cumulative Contributions & File Registry
 
 | File / Component                                              | Type              | Responsibility / Description                                                      |
@@ -139,17 +165,19 @@
 | `include/Date.h`                                              | Header            | Declaration of encapsulated `Date` class & utilities                              |
 | `src/Date.cpp`                                                | Source            | Implementation of calendar logic, validation, comparisons, and parsing            |
 | `test/test_date_full.cpp`                                     | Test Source       | Complete test suite for `Date` and `DynamicArray<Date>` integration               |
-| `include/Wallet.h`                                            | Header            | Wallet entity (`int` ID) & CRUD function declarations                             |
+| `include/Wallet.h`                                            | Header            | Wallet entity (`int` ID), floating-point-safe `Withdrawal()`, and CRUD declarations |
 | `src/Wallet.cpp`                                              | Source            | Implementation of Wallet CRUD, `getTotalBalance()`, and table formatting          |
 | `test/test_wallet_crud.cpp`                                   | Test Source       | Unit tests for Wallet CRUD operations and edge cases                              |
 | `include/Transaction.h` & `src/Transaction.cpp`               | Header / Source   | Transaction entity (`int` IDs, `Date` type) and `printTrans()` implementation     |
+| `src/EditTransaction.cpp`                                     | Source            | Floating-point tolerance and zero-clamping when editing transaction balances      |
 | `include/RecurringTransaction.h` & `src/RecurringManager.cpp` | Header / Source   | `hasEndDate` flag, safe expiration removal loop, and month-day clamping           |
 | `src/RecurringTransaction.cpp` & `src/TransactionList.cpp`    | Source            | Recurring CRUD alignment and `End Date` column rendering                          |
+| `test/test_recurring_manager.cpp` & `test/test_persistence.cpp` | Test Source     | Dynamic-month recurring assertions and persistence round-trip/missing-file tests  |
 | `include/IncomeRecord.h` & `src/IncomeRecord.cpp`             | Header / Source   | Refactored `int` ID validation, `Date` integration, and buffer handling           |
 | `include/ExpenseRecord.h` & `src/ExpenseRecord.cpp`           | Header / Source   | Refactored `int` ID validation, `Date` integration, and buffer handling           |
-| `include/Dashboard.h` & `src/Dashboard.cpp`                   | Header / Source   | Fixed include casing, `int` ID formatting, and `pauseScreen()` line handling      |
-| `include/InputValidator.h` & `src/InputValidator.cpp`         | Header / Source   | 2-decimal `parseDouble()` alignment and custom-error `readInt()` overload         |
-| `include/NavigationFlow.h` & `src/NavigationFlow.cpp`         | Header / Source   | Reference-integrity checks on deletion, Master Data checks, and recurring flow    |
+| `include/Dashboard.h` & `src/Dashboard.cpp`                   | Header / Source   | Fixed include casing, `int` ID formatting, near-zero snap, and `pauseScreen()`    |
+| `include/InputValidator.h` & `src/InputValidator.cpp`         | Header / Source   | 2-decimal `parseDouble()` (up to 12 integer digits) and `readInt()` overload      |
+| `include/NavigationFlow.h` & `src/NavigationFlow.cpp`         | Header / Source   | Integrity checks, startup/exit persistence UX, and filtered table truncation      |
 | `src/Statistics.cpp`                                          | Source            | Year prompt validation, zero-expense formatting, and 88-column alignment          |
 | `src/main.cpp`                                                | Source            | Main entrypoint integrating all modules and primary `DynamicArray` containers     |
 | `IndividualReadme/PhanTinhKhang_README.md`                    | Documentation     | Personal weekly log and milestone tracker                                         |

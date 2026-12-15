@@ -16,7 +16,8 @@ const Date& newDate, int NewSourceID, double newAmount, const std::string& newDe
 
     double delta = newAmount - t.get_AMOUNT();
     double newBalance = wallets[w].get_BALANCE() + (t.get_TYPE() == Income ? delta : -delta);
-    if(newBalance < 0) return EDIT_TRANS_INSUFFICIENT_FUNDS;
+    if(newBalance < -0.0001) return EDIT_TRANS_INSUFFICIENT_FUNDS;
+    if(newBalance < 0.0) newBalance = 0.0;
     
     wallets[w].set_BALANCE(newBalance);
     t.set_AMOUNT(newAmount);

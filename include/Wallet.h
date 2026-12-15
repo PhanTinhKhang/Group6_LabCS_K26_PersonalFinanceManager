@@ -31,8 +31,9 @@ class Wallet {
     void Deposit(double amount){BALANCE += amount;}
 
     bool Withdrawal(double amount){
-        if(amount <= BALANCE) {
+        if(amount <= BALANCE + 0.0001) {
             BALANCE -= amount;
+            if(BALANCE < 0.0) BALANCE = 0.0;
             return true;
         } else return false;
     }

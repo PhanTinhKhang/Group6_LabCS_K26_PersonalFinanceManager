@@ -17,6 +17,9 @@ static bool parseChoice(const std::string& input, int& output) {
 }
 
 std::string formatCurrency(double amount) {
+    if (amount > -0.005 && amount < 0.005) {
+        amount = 0.0;
+    }
     bool negative = (amount < 0.0);
     if (negative) {
         amount = -amount;
