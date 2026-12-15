@@ -197,6 +197,32 @@ void load_recur(std::ifstream &fin, RecurringTransaction &target)
     target = RecurringTransaction(id, type, id2, id3, amount, date1, date2, b1, std::string(len1, '\0'), std::string(len2, '\0'));
 }
 
+void default_data(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
+                  DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
+                  DynamicArray<RecurringTransaction> &Recur)
+{
+    W.clear();
+    Ex.clear();
+    So.clear();
+    Tran.clear();
+    Recur.clear();
+
+    W.push(Wallet(1, "Physical Cash", 0.0));
+    W.push(Wallet(2, "Techcombank Debit", 0.0));
+    W.push(Wallet(3, "MoMo E-Wallet", 0.0));
+
+    Ex.push(ExpenseCategory(1, "Food & Dining"));
+    Ex.push(ExpenseCategory(2, "Transportation"));
+    Ex.push(ExpenseCategory(3, "House Rent"));
+    Ex.push(ExpenseCategory(4, "Utilities"));
+    Ex.push(ExpenseCategory(5, "Shopping"));
+
+    So.push(IncomeSource(1, "Monthly Salary"));
+    So.push(IncomeSource(2, "Project Bonus"));
+    So.push(IncomeSource(3, "Freelance"));
+    return;
+}
+
 bool save(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
           DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
           DynamicArray<RecurringTransaction> &Recur,
@@ -272,12 +298,13 @@ bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
     std::ifstream fin(filename.c_str(), std::ios::binary);
     if (!fin)
     {
-        return false;
+        default_data(W, Ex, So, Tran, Recur);
+        return true;
     }
 
     char magic[sizeof(FILE_STORAGE_MAGIC)]{};
     fin.read(magic, sizeof(magic));
-    if (!fin || std::memcmp(magic, FILE_STORAGE_MAGIC, sizeof(FILE_STORAGE_MAGIC)) != 0)
+    if (!fin || memcmp(magic, FILE_STORAGE_MAGIC, sizeof(FILE_STORAGE_MAGIC)) != 0)
     {
         return false;
     }
@@ -306,35 +333,40 @@ bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
     {
         Wallet temp;
         load_wallet(fin, temp);
-        if (!fin) return false;
+        if (!fin)
+            return false;
         newW.push(temp);
     }
     for (int i = 0; i < size[1]; i++)
     {
         ExpenseCategory temp;
         load_expense(fin, temp);
-        if (!fin) return false;
+        if (!fin)
+            return false;
         newEx.push(temp);
     }
     for (int i = 0; i < size[2]; i++)
     {
         IncomeSource temp;
         load_income(fin, temp);
-        if (!fin) return false;
+        if (!fin)
+            return false;
         newSo.push(temp);
     }
     for (int i = 0; i < size[3]; i++)
     {
         Transaction temp;
         load_transaction(fin, temp);
-        if (!fin) return false;
+        if (!fin)
+            return false;
         newTran.push(temp);
     }
     for (int i = 0; i < size[4]; i++)
     {
         RecurringTransaction temp;
         load_recur(fin, temp);
-        if (!fin) return false;
+        if (!fin)
+            return false;
         newRecur.push(temp);
     }
 
@@ -342,28 +374,32 @@ bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
     {
         int len = static_cast<int>(newW[i].get_NAME().length());
         std::string temp(len, '\0');
-        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        if (len > 0 && !fin.read(&temp[0], len))
+            return false;
         newW[i].set_NAME(temp);
     }
     for (int i = 0; i < size[1]; i++)
     {
         int len = static_cast<int>(newEx[i].get_name().length());
         std::string temp(len, '\0');
-        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        if (len > 0 && !fin.read(&temp[0], len))
+            return false;
         newEx[i].edit_Category(temp);
     }
     for (int i = 0; i < size[2]; i++)
     {
         int len = static_cast<int>(newSo[i].get_name().length());
         std::string temp(len, '\0');
-        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        if (len > 0 && !fin.read(&temp[0], len))
+            return false;
         newSo[i].edit_IncomeSource(temp);
     }
     for (int i = 0; i < size[3]; i++)
     {
         int len = static_cast<int>(newTran[i].get_DESC().length());
         std::string temp(len, '\0');
-        if (len > 0 && !fin.read(&temp[0], len)) return false;
+        if (len > 0 && !fin.read(&temp[0], len))
+            return false;
         newTran[i].set_DESC(temp);
     }
     for (int i = 0; i < size[4]; i++)
@@ -372,8 +408,10 @@ bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
         int len2 = static_cast<int>(newRecur[i].getDescription().length());
         std::string temp1(len1, '\0');
         std::string temp2(len2, '\0');
-        if (len1 > 0 && !fin.read(&temp1[0], len1)) return false;
-        if (len2 > 0 && !fin.read(&temp2[0], len2)) return false;
+        if (len1 > 0 && !fin.read(&temp1[0], len1))
+            return false;
+        if (len2 > 0 && !fin.read(&temp2[0], len2))
+            return false;
         newRecur[i].setLastAppliedMonth(temp1);
         newRecur[i].setDescription(temp2);
     }

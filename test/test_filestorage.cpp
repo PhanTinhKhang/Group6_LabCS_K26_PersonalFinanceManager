@@ -2,7 +2,7 @@
 using namespace std;
 
 // test result is good :)
-// g++ -I../include test_filestorage.cpp ../src/FileStorage.cpp ../src/Date.cpp ../src/Wallet.cpp ../src/ExpenseCategory.cpp ../src/IncomeSource.cpp ../src/Transaction.cpp ../src/RecurringTransaction.cpp -o run
+// g++ -I../include test_filestorage.cpp ../src/FileStorage.cpp ../src/Date.cpp ../src/Wallet.cpp ../src/ExpenseCategory.cpp ../src/IncomeSource.cpp ../src/Transaction.cpp ../src/RecurringTransaction.cpp ../src/Dashboard.cpp -o run
 
 void Print(Wallet A)
 {
@@ -42,6 +42,32 @@ int main()
     DynamicArray<IncomeSource> sources;
     DynamicArray<Transaction> transactions;
     DynamicArray<RecurringTransaction> recurringList;
+
+    load(wallets, categories, sources, transactions, recurringList, "Storage.bin");
+    for (int i = 0; i < wallets.getSize(); i++)
+    {
+        Print(wallets[i]);
+    }
+    cout << "\n ###################### \n";
+    for (int i = 0; i < categories.getSize(); i++)
+    {
+        Print(categories[i]);
+    }
+    cout << "\n ###################### \n";
+    for (int i = 0; i < sources.getSize(); i++)
+    {
+        Print(sources[i]);
+    }
+    cout << "\n ###################### \n";
+    for (int i = 0; i < transactions.getSize(); i++)
+    {
+        Print(transactions[i]);
+    }
+    cout << "\n ###################### \n";
+    for (int i = 0; i < recurringList.getSize(); i++)
+    {
+        Print(recurringList[i]);
+    }
 
     wallets.push(Wallet(123, "BIDV", 120000.0));
     wallets.push(Wallet(124, "MOMO", 100000.0));

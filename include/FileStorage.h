@@ -38,6 +38,10 @@ void load_transaction(std::ifstream &fin, Transaction &target);
 
 void load_recur(std::ifstream &fin, RecurringTransaction &target);
 
+void default_data(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
+                  DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
+                  DynamicArray<RecurringTransaction> &Recur);
+
 bool save(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
           DynamicArray<IncomeSource> &So, DynamicArray<Transaction> &Tran,
           DynamicArray<RecurringTransaction> &Recur,
