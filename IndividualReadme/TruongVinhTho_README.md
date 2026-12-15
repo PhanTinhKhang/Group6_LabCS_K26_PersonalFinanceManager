@@ -161,6 +161,7 @@
 #### Key commits:
 
 - Adding default data setup
+- Solving conflict in data lost when using save and load feature
 - Report on AI usage during project
 
 ---
@@ -174,4 +175,6 @@
 | `src/FileStorage.cpp`                      | Source        | define function for reading and writing user information to binary file  |
 | `test/test_filestorage.cpp`                | Test Source   | test save and load function declared in include/FileStorage.h            |
 | `reports/AI_declaraion_TruongVinhTho.md`   | Documentation | Report on AI usage                                                       |
+| `include/NavigationFlow.h`                 | Header        | declare function to handle the app with user input                       |
+| `src/NavigationFlow.cpp`                   | Source        | define function to handle the app with user input                        |
 | `IndivisualReadme/TruongVinhTho_README.md` | Documentation | Personal weekly log and milestone tracker                                |
