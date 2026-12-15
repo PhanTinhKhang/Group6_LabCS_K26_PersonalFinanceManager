@@ -7,7 +7,9 @@
 void processRecurringTransactions(
     DynamicArray<RecurringTransaction>& recurringList,
     DynamicArray<Transaction>& transactions,
-    DynamicArray<Wallet>& wallets
+    DynamicArray<Wallet>& wallets,
+    DynamicArray<ExpenseCategory>& categories,
+    DynamicArray<IncomeSource>& sources
 ) {
     time_t now = time(0);
     tm *ltm = localtime(&now);
@@ -22,6 +24,9 @@ void processRecurringTransactions(
     for (int i = 0; i < recurringList.getSize(); ) {
         RecurringTransaction& tx = recurringList[i];
         std::string lastApplied = tx.getLastAppliedMonth();
+        std::string itemName = (tx.getType() == Income)
+                ? getSourceNameById(tx.getSourceOrCatId(), sources)
+                : getCategoryNameById(tx.getSourceOrCatId(), categories);
         if (lastApplied == currentCycleStr || lastApplied == altCycleStr) {
             ++i;
             continue;
@@ -34,9 +39,8 @@ void processRecurringTransactions(
         if (tx.getHasEndDate()) {
             Date end = tx.getEndDate();
             if (currentYear > end.getYear() || (currentYear == end.getYear() && currentMonth > end.getMonth())) {
-                std::string expiredDesc = tx.getDescription();
                 recurringList.pop(i);
-                std::cout << "     [/] Remove #" << expiredDesc
+                std::cout << "     [/] Remove #" << itemName
                           << ": Transaction expired\n";
                 continue;
             }
@@ -49,7 +53,7 @@ void processRecurringTransactions(
             }
         }
         if (walletIndex == -1) {
-            std::cout << "     [!] Skip #" << tx.getDescription()
+            std::cout << "     [!] Skip #" << itemName
                       << ": Wallet ID not found '" << tx.getWalletId() << "'\n";
             ++i;
             continue;
@@ -62,7 +66,7 @@ void processRecurringTransactions(
             if (wallets[walletIndex].Withdrawal(tx.getAmount())) {
                 walletUpdated = true;
             } else {
-                std::cout << "     [X] Processing #" << tx.getDescription()
+                std::cout << "     [X] Processing #" << itemName
                           << " failed: Wallet '" << wallets[walletIndex].get_NAME()
                           << "' (" << tx.getWalletId() << ") does not have a sufficient balance for the payment "
                           << std::fixed << std::setprecision(0) << tx.getAmount() << " VND!\n";
@@ -84,7 +88,7 @@ void processRecurringTransactions(
             tx.setLastAppliedMonth(currentCycleStr);
             std::cout << "     [" << (tx.getType() == Income ? "+" : "-") << "] "
                       << (tx.getType() == Income ? "Income " : "Expense")
-                      << " [" << tx.getDescription() << "] : "
+                      << " [" << itemName << "] : "
                       << (tx.getType() == Income ? "+" : "-")
                       << std::fixed << std::setprecision(0) << tx.getAmount() << " VND -> Wallet: "
                       << wallets[walletIndex].get_NAME() << " (" << tx.getWalletId() << ")\n";

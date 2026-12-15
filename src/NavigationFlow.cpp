@@ -86,7 +86,7 @@ void initializeApp(
     }
     clearScreen();
     bool hadRecurring = (recurringList.getSize() > 0);
-    processRecurringTransactions(recurringList, transactions, wallets);
+    processRecurringTransactions(recurringList, transactions, wallets, categories, sources);
     if (hadRecurring) {
         pauseScreen();
     }
@@ -490,7 +490,7 @@ void handleRecurringTransactions(
         pauseScreen();
     } else if (choice == 2) {
         std::cout << "\n";
-        processRecurringTransactions(recurringList, transactions, wallets);
+        processRecurringTransactions(recurringList, transactions, wallets, categories, sources);
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring transactions cycle processed successfully!\n";
         pauseScreen();
     } else if (choice == 3) {

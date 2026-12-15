@@ -3,6 +3,8 @@
 #include "../include/Transaction.h"
 #include "../include/DynamicArray.h"
 #include "../include/Date.h"
+#include "../include/IncomeSource.h"
+#include "../include/ExpenseCategory.h"
 #include <cassert>
 #include <cmath>
 #include <ctime>
@@ -22,7 +24,7 @@ int main() {
     int prevY = (currM == 1) ? currY - 1 : currY;
     int nextM = (currM == 12) ? 1 : currM + 1;
     int nextY = (currM == 12) ? currY + 1 : currY;
-
+    
     std::string prevCycle = makeCycleString(prevM, prevY);
     std::string currCycle = makeCycleString(currM, currY);
 
@@ -54,7 +56,7 @@ int main() {
     recurringList.push(RecurringTransaction(6, Expense, 204, 1, 200000.0, Date(1, 1, currY - 1), prevEnd, true, prevCycle, "Expired 2"));
     recurringList.push(RecurringTransaction(7, Expense, 201, 1, 100000.0, Date(31, 1, currY - 1), Date(), false, prevCycle, "Day 31 Ongoing"));
 
-    processRecurringTransactions(recurringList, transactions, wallets);
+    processRecurringTransactions(recurringList, transactions, wallets, categories, sources);
 
     assert(transactions.getSize() == 3);
     assert(std::fabs(wallets[0].get_BALANCE() - 16400000.0) < 1e-6);
@@ -77,7 +79,7 @@ int main() {
     int expectedDay = (31 > Date::getDaysInMonth(currM, currY)) ? Date::getDaysInMonth(currM, currY) : 31;
     assert(transactions[2].get_DATE().isEqual(Date(expectedDay, currM, currY)));
 
-    processRecurringTransactions(recurringList, transactions, wallets);
+    processRecurringTransactions(recurringList, transactions, wallets, categories, sources);
     assert(transactions.getSize() == 3);
     assert(std::fabs(wallets[0].get_BALANCE() - 16400000.0) < 1e-6);
 

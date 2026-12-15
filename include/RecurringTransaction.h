@@ -111,7 +111,9 @@ void printRecurringTransactionsTable(
 void processRecurringTransactions(
     DynamicArray<RecurringTransaction>& recurringList,
     DynamicArray<Transaction>& transactions,
-    DynamicArray<Wallet>& wallets
+    DynamicArray<Wallet>& wallets,
+    DynamicArray<ExpenseCategory>& categories,
+    DynamicArray<IncomeSource>& sources
 );
 
 #endif
