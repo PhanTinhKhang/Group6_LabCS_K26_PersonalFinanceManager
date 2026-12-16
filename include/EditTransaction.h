@@ -25,7 +25,7 @@ const Date& newDate, int NewSourceID, double amount, const std::string& Desc);
 DeleteTransactionResult deleteTransaction
 (DynamicArray<Transaction> &trans,
 DynamicArray<Wallet> &wallets,
-int index);
+int index, bool keepBalance = false);
 
 DynamicArray<int> findByWallet(DynamicArray<Transaction>& t, int walletId);
 DynamicArray<int> findByDateRange(DynamicArray<Transaction>& t, const Date& from, const Date& to);
