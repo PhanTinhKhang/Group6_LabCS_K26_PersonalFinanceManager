@@ -97,7 +97,8 @@ void initializeApp(
     DynamicArray<ExpenseCategory> &categories,
     DynamicArray<IncomeSource> &sources,
     DynamicArray<Transaction> &transactions,
-    DynamicArray<RecurringTransaction> &recurringList)
+    DynamicArray<RecurringTransaction> &recurringList,
+    bool& hasChange)
 {
     initConsole();
     if (!loadDataFromFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
@@ -106,7 +107,7 @@ void initializeApp(
     }
     clearScreen();
     bool hadRecurring = (recurringList.getSize() > 0);
-    processRecurringTransactions(recurringList, transactions, wallets, categories, sources);
+    processRecurringTransactions(recurringList, transactions, wallets, categories, sources, hasChange);
     if (hadRecurring)
     {
         pauseScreen();
@@ -654,9 +655,8 @@ void handleRecurringTransactions(
     else if (choice == 2)
     {
         std::cout << "\n";
-        processRecurringTransactions(recurringList, transactions, wallets, categories, sources);
+        processRecurringTransactions(recurringList, transactions, wallets, categories, sources, hasChange);
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring transactions cycle processed successfully!\n";
-        hasChange = true;
         pauseScreen();
     }
     else if (choice == 3)

@@ -163,6 +163,7 @@
 - Adding default data setup
 - Solving conflict in data lost when using save and load feature
 - Report on AI usage during project
+- Fixing bug in load function when having process in recurring transaction
 
 ---
 

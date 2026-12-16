@@ -113,7 +113,7 @@ void processRecurringTransactions(
     DynamicArray<Transaction>& transactions,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<IncomeSource>& sources
+    DynamicArray<IncomeSource>& sources, bool& hasChange
 );
 
 #endif

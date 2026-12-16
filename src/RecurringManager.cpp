@@ -9,7 +9,7 @@ void processRecurringTransactions(
     DynamicArray<Transaction>& transactions,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<IncomeSource>& sources
+    DynamicArray<IncomeSource>& sources, bool& hasChange
 ) {
     time_t now = time(0);
     tm *ltm = localtime(&now);
@@ -62,9 +62,11 @@ void processRecurringTransactions(
         if (tx.getType() == Income) {
             wallets[walletIndex].Deposit(tx.getAmount());
             walletUpdated = true;
+            hasChange = true;
         } else if (tx.getType() == Expense) {
             if (wallets[walletIndex].Withdrawal(tx.getAmount())) {
                 walletUpdated = true;
+                hasChange = true;
             } else {
                 std::cout << "     [X] Processing #" << itemName
                           << " failed: Wallet '" << wallets[walletIndex].get_NAME()
