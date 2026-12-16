@@ -287,6 +287,12 @@ void handleWalletManagement(
     {
         int id = 0;
         readInt(" Enter new Wallet ID (positive integer): ", id);
+        if (existWallet(wallets, id))
+        {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Wallet ID '" << id << "' already exists.\n";
+            pauseScreen();
+            return;
+        }
         std::string name = readNonEmptyLine(" Enter Wallet Name: ");
         double balance = readNonNegativeBalance(" Enter Initial Balance (VND): ");
         if (createWallet(wallets, id, name, balance))
