@@ -144,15 +144,17 @@
   - Added floating-point tolerance (`0.0001`) and zero-clamping in `Wallet::Withdrawal()` (`include/Wallet.h`) and `editTransaction()` (`src/EditTransaction.cpp`) to avoid false insufficient-balance rejections when draining a wallet to zero.
   - Added near-zero snapping (`(-0.005, 0.005)` -> `0.0`) in `formatCurrency()` (`src/Dashboard.cpp`) to prevent `-0.00 VND` display artifacts.
   - Increased the integer-digit limit in `parseDouble()` (`src/InputValidator.cpp`) from 9 to 12 digits (`< 1,000,000,000,000`) to support large VND amounts (1B+ VND).
-- [x] **Filtered Transactions Table Alignment (`a710d6f`):**
+- [x] **Filtered Transactions Table Alignment & Early Wallet ID Validation (`a710d6f`, `9ff2c2f`):**
   - Added `fitText()` truncation helper in `src/NavigationFlow.cpp` and applied it to `Category/Source`, `Wallet`, and `Description` columns in `printFilteredTransactionsTable()` to prevent ASCII border misalignment on long strings.
-  - Verified full build (`g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp`) with 0 warnings and 13/14 unit tests passing (`test/test_persistence.cpp` pending `FileStorage::load` missing-file fix).
+  - Added an early `existWallet(wallets, id)` check in `handleWalletManagement()` (`src/NavigationFlow.cpp`) immediately after reading the new Wallet ID so duplicate IDs abort before prompting for name and initial balance.
+  - Verified full build (`g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp`) with 0 warnings and all 14/14 unit tests passing after integrating `FileStorage` updates.
 
 #### Key Commits / PRs:
 
 - `15d1e58` — `fix: pause startup recurring log, check exit save and add tests`
 - `1ef5c1a` — `fix: handle float precision in balances and allow 12-digit VND amounts`
 - `a710d6f` — `fix: truncate long text columns in filtered transactions table`
+- `9ff2c2f` — `fix: check duplicate wallet ID before prompting name and balance`
 
 ---
 
@@ -177,7 +179,8 @@
 | `include/ExpenseRecord.h` & `src/ExpenseRecord.cpp`           | Header / Source   | Refactored `int` ID validation, `Date` integration, and buffer handling           |
 | `include/Dashboard.h` & `src/Dashboard.cpp`                   | Header / Source   | Fixed include casing, `int` ID formatting, near-zero snap, and `pauseScreen()`    |
 | `include/InputValidator.h` & `src/InputValidator.cpp`         | Header / Source   | 2-decimal `parseDouble()` (up to 12 integer digits) and `readInt()` overload      |
-| `include/NavigationFlow.h` & `src/NavigationFlow.cpp`         | Header / Source   | Integrity checks, startup/exit persistence UX, and filtered table truncation      |
+| `include/NavigationFlow.h` & `src/NavigationFlow.cpp`         | Header / Source   | Integrity checks, early duplicate-ID guard, startup/exit UX, and table truncation |
 | `src/Statistics.cpp`                                          | Source            | Year prompt validation, zero-expense formatting, and 88-column alignment          |
 | `src/main.cpp`                                                | Source            | Main entrypoint integrating all modules and primary `DynamicArray` containers     |
 | `IndividualReadme/PhanTinhKhang_README.md`                    | Documentation     | Personal weekly log and milestone tracker                                         |
+| `reports/AI_declaration_Phan_Tinh_Khang.md`                   | Documentation     | Individual AI usage declaration and learning/review log                           |
