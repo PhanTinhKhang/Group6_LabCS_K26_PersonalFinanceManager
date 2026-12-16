@@ -676,7 +676,9 @@ void handleRecurringTransactions(
     }
     else if (choice == 4)
     {
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring rules overview displayed successfully.\n";
+        if(printRecurringTransactionsTable(recurringList, wallets, categories, sources)){
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring rules overview displayed successfully.\n";
+        }
         pauseScreen();
     }
 }
@@ -707,38 +709,44 @@ void handleStatistics(
 
     if (choice == 1)
     {
-        reportTimeBasedSummary(transactions);
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Time-based summary report generated successfully.\n";
+        if(reportTimeBasedSummary(transactions)){
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Time-based summary report generated successfully.\n";
+        }
         pauseScreen();
     }
     else if (choice == 2)
     {
-        reportWalletBreakdown(wallets, categories, sources, transactions);
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Time and wallet breakdown report generated successfully.\n";
+        if(reportWalletBreakdown(wallets, categories, sources, transactions)){
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Time and wallet breakdown report generated successfully.\n";
+        }
         pauseScreen();
     }
     else if (choice == 3)
     {
-        reportMultiYearOverview(transactions);
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Multi-year overview report generated successfully.\n";
+        if(reportMultiYearOverview(transactions)){
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Multi-year overview report generated successfully.\n";
+        }
         pauseScreen();
     }
     else if (choice == 4)
     {
-        reportIncomeBreakdownBySource(sources, transactions);
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Annual income breakdown report generated successfully.\n";
+        if(reportIncomeBreakdownBySource(sources, transactions)){
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Annual income breakdown report generated successfully.\n";
+        }
         pauseScreen();
     }
     else if (choice == 5)
     {
-        reportExpenseBreakdownByCategory(categories, transactions);
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Annual expense breakdown report generated successfully.\n";
+        if(reportExpenseBreakdownByCategory(categories, transactions)){
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Annual expense breakdown report generated successfully.\n";
+        }
         pauseScreen();
     }
     else if (choice == 6)
     {
-        printTransactionTable(transactions, wallets, categories, sources);
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction history displayed successfully.\n";
+        if(printTransactionTable(transactions, wallets, categories, sources)){
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction history displayed successfully.\n";
+        }
         pauseScreen();
     }
 }

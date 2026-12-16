@@ -42,13 +42,13 @@ void readYearsSelection(DynamicArray<int>& years){
     }
 }
 
-void reportTimeBasedSummary(DynamicArray<Transaction>& transactions){
+bool reportTimeBasedSummary(DynamicArray<Transaction>& transactions){
     Date fromDate, toDate;
     readDate(" Enter Start Date (DD/MM/YYYY): ", fromDate);
     readDate(" Enter End Date (DD/MM/YYYY): ", toDate);
     if(toDate.isBefore(fromDate)){
         std::cout << "\n [ERROR] End Date cannot be before Start Date.\n";
-        return;
+        return false;
     }
     double totalIn=0.0, totalOut=0.0;
     int countIncome=0, countExpense=0;
@@ -82,9 +82,10 @@ void reportTimeBasedSummary(DynamicArray<Transaction>& transactions){
         std::cout << "  Status                            :  BALANCED\n";
     }
     std::cout << "========================================================================================\n";
+    return true;
 }
 
-void reportWalletBreakdown(
+bool reportWalletBreakdown(
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<IncomeSource>& sources,
@@ -92,14 +93,14 @@ void reportWalletBreakdown(
 ){
     if(wallets.getSize()==0){
         std::cout << "\n [ERROR] No wallets available.\n";
-        return;
+        return false;
     }
     viewWallets(wallets);
     int walletId=0;
     readInt(" Enter Wallet ID: ", walletId);
     if(!existWallet(wallets, walletId)){
         std::cout << "\n [ERROR] Wallet ID not found.\n";
-        return;
+        return false;
     }
 
     Date fromDate, toDate;
@@ -107,7 +108,7 @@ void reportWalletBreakdown(
     readDate(" Enter End Date (DD/MM/YYYY): ", toDate);
     if(toDate.isBefore(fromDate)){
         std::cout << "\n [ERROR] End Date cannot be before Start Date.\n";
-        return;
+        return false;
     }
     double totalIn=0.0, totalOut=0.0;
     int countIncome=0, countExpense=0;
@@ -145,9 +146,10 @@ void reportWalletBreakdown(
     std::cout << "  Wallet Period Expense (" << std::setw(4) << countExpense << " txn) : " << (totalOut > 0.0 ? "-" : " ") << formatCurrency(totalOut) << "\n";
     std::cout << "  Wallet Net Flow                              :  " << formatCurrency(netFlow) << "\n";
     std::cout << "========================================================================================\n";
+    return true;
 }
 
-void reportMultiYearOverview(DynamicArray<Transaction>& transactions){
+bool reportMultiYearOverview(DynamicArray<Transaction>& transactions){
     DynamicArray<int> years;
     readYearsSelection(years);
     double grandIn=0.0, grandOut=0.0;
@@ -186,9 +188,10 @@ void reportMultiYearOverview(DynamicArray<Transaction>& transactions){
               << std::setw(26) << formatCurrency(grandOut)
               << std::setw(26) << formatCurrency(grandIn - grandOut) << "\n";
     std::cout << "========================================================================================\n";
+    return true;
 }
 
-void reportIncomeBreakdownBySource(
+bool reportIncomeBreakdownBySource(
     DynamicArray<IncomeSource>& sources,
     DynamicArray<Transaction>& transactions
 ){
@@ -234,9 +237,10 @@ void reportIncomeBreakdownBySource(
     std::cout << "========================================================================================\n";
     std::cout.unsetf(std::ios::fixed);
     std::cout << std::setprecision(6);
+    return true;
 }
 
-void reportExpenseBreakdownByCategory(
+bool reportExpenseBreakdownByCategory(
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<Transaction>& transactions
 ){
@@ -283,4 +287,5 @@ void reportExpenseBreakdownByCategory(
     std::cout << "========================================================================================\n";
     std::cout.unsetf(std::ios::fixed);
     std::cout << std::setprecision(6);
+    return true;
 }

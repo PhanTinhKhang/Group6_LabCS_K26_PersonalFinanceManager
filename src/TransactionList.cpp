@@ -15,7 +15,7 @@ static std::string truncateStr(const std::string& str, size_t maxLen) {
     return str.substr(0, maxLen - 3) + "...";
 }
 
-void printTransactionTable(
+bool printTransactionTable(
     DynamicArray<Transaction>& list,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
@@ -24,7 +24,7 @@ void printTransactionTable(
     int size = list.getSize();
     if (size <= 0) {
         std::cout << "-> Transaction list is empty!\n";
-        return;
+        return false;
     }
 
     std::cout << Color::CYAN << "+------+------------+-----------+------------------------+----------------------+------------------------+------------------------------+\n";
@@ -56,9 +56,10 @@ void printTransactionTable(
     }
 
     std::cout << Color::CYAN << "+------+------------+-----------+------------------------+----------------------+------------------------+------------------------------+\n" << Color::RESET;
+    return true;
 }
 
-void printRecurringTransactionsTable(
+bool printRecurringTransactionsTable(
     DynamicArray<RecurringTransaction>& list,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
@@ -67,7 +68,7 @@ void printRecurringTransactionsTable(
     int size = list.getSize();
     if (size <= 0) {
         std::cout << "-> Transaction list is empty!\n";
-        return;
+        return false;
     }
 
     std::cout << Color::CYAN << "+------+---------+----------------------+------------------+----------------------+------------+------------+----------+----------------------+\n";
@@ -102,4 +103,5 @@ void printRecurringTransactionsTable(
     }
 
     std::cout << Color::CYAN << "+------+---------+----------------------+------------------+----------------------+------------+------------+----------+----------------------+\n" << Color::RESET;
+    return true;
 }
