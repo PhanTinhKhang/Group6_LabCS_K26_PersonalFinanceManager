@@ -1,5 +1,6 @@
 #include "../include/InputValidator.h"
 #include "../include/Date.h"
+#include "../include/UITheme.h"
 #include <cmath>
 
 std::string trimInput(const std::string& input) {
@@ -154,7 +155,7 @@ void readInt(const std::string& prompt, int& out, const std::string& errorMsg) {
         std::cout << prompt;
         std::getline(std::cin, line);
         if (parseInt(line, out)) return;
-        std::cout << errorMsg;
+        std::cout << Color::BOLD << Color::RED << "[!] " << Color::RESET << errorMsg;
     }
 }
 void readDouble(const std::string& prompt, double& out) {
@@ -163,6 +164,6 @@ void readDouble(const std::string& prompt, double& out) {
         std::cout << prompt;
         std::getline(std::cin, line);
         if (parseDouble(line, out)) return;
-        std::cout << "Invalid amount, try again.\n";
+        std::cout << Color::BOLD << Color::RED << "[!] " << Color::RESET << "Invalid amount, try again.\n";
     }
 }
