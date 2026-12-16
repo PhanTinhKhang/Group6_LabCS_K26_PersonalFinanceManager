@@ -14,7 +14,8 @@ void initializeApp(
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<IncomeSource>& sources,
     DynamicArray<Transaction>& transactions,
-    DynamicArray<RecurringTransaction>& recurringList
+    DynamicArray<RecurringTransaction>& recurringList,
+    bool& hasChange
 );
 
 void handleRecordIncome(

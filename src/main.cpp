@@ -16,9 +16,9 @@ int main() {
     DynamicArray<Transaction> transactions;
     DynamicArray<RecurringTransaction> recurringList;
 
-    initializeApp(wallets, categories, sources, transactions, recurringList);
-
     bool hasChange = false;
+
+    initializeApp(wallets, categories, sources, transactions, recurringList, hasChange);
 
     bool running = true;
     while (running) {

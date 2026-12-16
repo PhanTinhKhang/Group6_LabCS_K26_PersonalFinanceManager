@@ -96,13 +96,13 @@ bool editRecurringDescription(DynamicArray<RecurringTransaction>& list, int id, 
 
 bool isRecurringActive(const RecurringTransaction& tx, const Date& currentDate);
 
-void printTransactionTable(
+bool printTransactionTable(
     DynamicArray<Transaction>& list,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<IncomeSource>& sources
 );
-void printRecurringTransactionsTable(
+bool printRecurringTransactionsTable(
     DynamicArray<RecurringTransaction>& list,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
@@ -113,7 +113,7 @@ void processRecurringTransactions(
     DynamicArray<Transaction>& transactions,
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
-    DynamicArray<IncomeSource>& sources
+    DynamicArray<IncomeSource>& sources, bool& hasChange
 );
 
 #endif

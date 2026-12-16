@@ -12,19 +12,19 @@
 #include "Dashboard.h"
 
 
-void reportTimeBasedSummary(DynamicArray<Transaction>& transactions);
-void reportWalletBreakdown(
+bool reportTimeBasedSummary(DynamicArray<Transaction>& transactions);
+bool reportWalletBreakdown(
     DynamicArray<Wallet>& wallets,
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<IncomeSource>& sources,
     DynamicArray<Transaction>& transactions
 );
-void reportMultiYearOverview(DynamicArray<Transaction>& transactions);
-void reportIncomeBreakdownBySource(
+bool reportMultiYearOverview(DynamicArray<Transaction>& transactions);
+bool reportIncomeBreakdownBySource(
     DynamicArray<IncomeSource>& sources,
     DynamicArray<Transaction>& transactions
 );
-void reportExpenseBreakdownByCategory(
+bool reportExpenseBreakdownByCategory(
     DynamicArray<ExpenseCategory>& categories,
     DynamicArray<Transaction>& transactions
 );
