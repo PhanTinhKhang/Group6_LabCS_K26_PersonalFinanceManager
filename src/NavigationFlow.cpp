@@ -286,13 +286,14 @@ void handleWalletManagement(
     if (choice == 1)
     {
         int id = 0;
-        readInt(" Enter new Wallet ID (positive integer): ", id);
-        if (existWallet(wallets, id))
-        {
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Wallet ID '" << id << "' already exists.\n";
-            pauseScreen();
-            return;
-        }
+        bool changedID = false;
+        do {
+            readInt(" Enter new Wallet ID (positive integer): ", id);
+            if (existWallet(wallets, id)) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' already exists.\n";
+            changedID = false;
+            } else changedID = true;
+        } while(!changedID);
         std::string name = readNonEmptyLine(" Enter Wallet Name: ");
         double balance = readNonNegativeBalance(" Enter Initial Balance (VND): ");
         if (createWallet(wallets, id, name, balance))
@@ -305,11 +306,18 @@ void handleWalletManagement(
     else if (choice == 2)
     {
         int id = 0;
-        readInt(" Enter Wallet ID to rename: ", id);
+        bool foundID = false;
+        
+        do {
+            readInt(" Enter Wallet ID to rename: ", id);
+            if (!existWallet(wallets, id)) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' does not exist!\n";
+            foundID = false;
+            } else foundID = true;
+        } while(!foundID);
         std::string newName = readNonEmptyLine(" Enter new Wallet Name: ");
-        if (editWalletName(wallets, id, newName))
-        {
-            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Wallet ID " << id << " renamed to '" << newName << "' successfully!\n";
+        if(editWalletName(wallets, id, newName)) {
+            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS] " << Color::RESET << " Edit Wallet ID " << id << "'s name successfully!\n";
             hasChange = true;
         }
         pauseScreen();
@@ -317,7 +325,16 @@ void handleWalletManagement(
     else if (choice == 3)
     {
         int id = 0;
-        readInt(" Enter Wallet ID to delete: ", id);
+        bool foundWallet = false;
+
+        do {
+            readInt(" Enter Wallet ID to delete: ", id);
+            if (!existWallet(wallets, id)) {
+            std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' does not exist!\n";
+            foundWallet = false;
+            } else foundWallet = true;
+        } while(!foundWallet);
+
         if (hasWalletTransactions(id, transactions))
         {
             std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Wallet ID " << id << " because existing transactions reference it.\n";
