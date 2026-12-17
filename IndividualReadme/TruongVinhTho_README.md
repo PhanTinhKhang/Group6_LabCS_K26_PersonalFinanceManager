@@ -164,6 +164,7 @@
 - Solving conflict in data lost when using save and load feature
 - Report on AI usage during project
 - Fixing bug in load function when having process in recurring transaction
+- Adding early exit in record income and record expense; adding backup for storing data
 
 ---
 

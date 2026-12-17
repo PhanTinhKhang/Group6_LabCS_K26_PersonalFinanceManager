@@ -1,15 +1,42 @@
 #include "../include/IncomeRecord.h"
 #include "../include/InputValidator.h"
+#include "../include/UITheme.h"
 #include <iostream>
 #include <string>
-void inputIncome(Date &date, int &sourceId, double &amount, int &walletId, std::string &desc) {
+
+bool inputIncome(Date &date, int &sourceId, double &amount, int &walletId, std::string &desc, DynamicArray<IncomeSource>& sources, DynamicArray<Wallet>& wallets) {
     std::cout << "-------------Income Record-------------\n";
+    bool ok = false;
     readDate("Date: ", date);
     readInt("SourceID: ", sourceId);
+    int S_size = sources.getSize();
+    for(int i = 0; i < S_size; i++){
+        if(sourceId == sources[i].get_id()){
+            ok = true;
+            break;
+        }
+    }
+    if(!ok){
+        std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to record income. Please check Source ID.\n";
+        return false;
+    }
+    ok = false;
     readDouble("Amount: ", amount);
     readInt("WalletID: ", walletId);
+    int W_size = wallets.getSize();
+    for(int i = 0; i < W_size; i++){
+        if(walletId == wallets[i].get_ID()){
+            ok = true;
+            break;
+        }
+    }
+    if(!ok){
+        std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to record income. Please check Wallet ID.\n";
+        return false;
+    }
     std::cout << "Description: ";
     std::getline(std::cin, desc);
+    return true;
 }
 
 bool addIncome(DynamicArray<Wallet>& wallets, DynamicArray<IncomeSource>& sources,

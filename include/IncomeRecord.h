@@ -8,8 +8,8 @@
 #include "InputValidator.h"
 #include <string>
 
-void inputIncome(Date &date, int &sourceId, double &amount,
-                 int &walletId, std::string &desc);
+bool inputIncome(Date &date, int &sourceId, double &amount,
+                 int &walletId, std::string &desc, DynamicArray<IncomeSource>& sources, DynamicArray<Wallet>& wallets);
 
 bool addIncome(DynamicArray<Wallet>& wallets, DynamicArray<IncomeSource>& sources,
                DynamicArray<Transaction>& transactions, const Date& date, int sourceId,

@@ -7,6 +7,7 @@
 #include "../include/Statistics.h"
 #include "../include/WalletTransferUI.h"
 #include "../include/EditTransaction.h"
+#include "../include/FileStorage.h"
 #include <iomanip>
 #include <iostream>
 using namespace std;
@@ -98,12 +99,22 @@ void initializeApp(
     DynamicArray<IncomeSource> &sources,
     DynamicArray<Transaction> &transactions,
     DynamicArray<RecurringTransaction> &recurringList,
-    bool& hasChange)
+    bool &hasChange)
 {
     initConsole();
     if (!loadDataFromFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
     {
-        seedDefaultData(wallets, categories, sources, transactions, recurringList);
+        if (!copy_file("backup.bin", DATA_FILE))
+        {
+            seedDefaultData(wallets, categories, sources, transactions, recurringList);
+        }
+        else
+        {
+            if (!loadDataFromFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
+            {
+                seedDefaultData(wallets, categories, sources, transactions, recurringList);
+            }
+        }
     }
     clearScreen();
     bool hadRecurring = (recurringList.getSize() > 0);
@@ -142,17 +153,11 @@ void handleRecordIncome(
     int walletId = 0;
     std::string desc;
 
-    inputIncome(date, sourceId, amount, walletId, desc);
-
-    if (addIncome(wallets, sources, transactions, date, sourceId, amount, walletId, desc))
-    {
+    if(inputIncome(date, sourceId, amount, walletId, desc, sources, wallets)){
+        addIncome(wallets, sources, transactions, date, sourceId, amount, walletId, desc);
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recorded income +" << formatCurrency(amount)
-                  << " into '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
+                    << " into '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
         hasChange = true;
-    }
-    else
-    {
-        std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to record income. Please check Source ID, Wallet ID, and Amount.\n";
     }
     pauseScreen();
 }
@@ -185,17 +190,11 @@ void handleRecordExpense(
     int walletId = 0;
     std::string desc;
 
-    inputExpense(date, cateId, amount, walletId, desc);
-
-    if (addExpense(wallets, categories, transactions, date, cateId, amount, walletId, desc))
-    {
+    if(inputExpense(date, cateId, amount, walletId, desc, categories, wallets)){
+        addExpense(wallets, categories, transactions, date, cateId, amount, walletId, desc);
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recorded expense -" << formatCurrency(amount)
-                  << " from '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
+                    << " from '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
         hasChange = true;
-    }
-    else
-    {
-        std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to record expense. Insufficient balance or invalid Category/Wallet ID.\n";
     }
     pauseScreen();
 }
@@ -288,13 +287,17 @@ void handleWalletManagement(
     {
         int id = 0;
         bool changedID = false;
-        do {
+        do
+        {
             readInt(" Enter new Wallet ID (positive integer): ", id);
-            if (existWallet(wallets, id)) {
-            std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' already exists.\n";
-            changedID = false;
-            } else changedID = true;
-        } while(!changedID);
+            if (existWallet(wallets, id))
+            {
+                std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' already exists.\n";
+                changedID = false;
+            }
+            else
+                changedID = true;
+        } while (!changedID);
         std::string name = readNonEmptyLine(" Enter Wallet Name: ");
         double balance = readNonNegativeBalance(" Enter Initial Balance (VND): ");
         if (createWallet(wallets, id, name, balance))
@@ -308,16 +311,21 @@ void handleWalletManagement(
     {
         int id = 0;
         bool foundID = false;
-        
-        do {
+
+        do
+        {
             readInt(" Enter Wallet ID to rename: ", id);
-            if (!existWallet(wallets, id)) {
-            std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' does not exist!\n";
-            foundID = false;
-            } else foundID = true;
-        } while(!foundID);
+            if (!existWallet(wallets, id))
+            {
+                std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' does not exist!\n";
+                foundID = false;
+            }
+            else
+                foundID = true;
+        } while (!foundID);
         std::string newName = readNonEmptyLine(" Enter new Wallet Name: ");
-        if(editWalletName(wallets, id, newName)) {
+        if (editWalletName(wallets, id, newName))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS] " << Color::RESET << " Edit Wallet ID " << id << "'s name successfully!\n";
             hasChange = true;
         }
@@ -328,13 +336,17 @@ void handleWalletManagement(
         int id = 0;
         bool foundWallet = false;
 
-        do {
+        do
+        {
             readInt(" Enter Wallet ID to delete: ", id);
-            if (!existWallet(wallets, id)) {
-            std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' does not exist!\n";
-            foundWallet = false;
-            } else foundWallet = true;
-        } while(!foundWallet);
+            if (!existWallet(wallets, id))
+            {
+                std::cout << "\n " << Color::BOLD << Color::RED << "[!]" << Color::RESET << " Wallet ID '" << id << "' does not exist!\n";
+                foundWallet = false;
+            }
+            else
+                foundWallet = true;
+        } while (!foundWallet);
 
         if (hasWalletTransactions(id, transactions))
         {
@@ -676,7 +688,8 @@ void handleRecurringTransactions(
     }
     else if (choice == 4)
     {
-        if(printRecurringTransactionsTable(recurringList, wallets, categories, sources)){
+        if (printRecurringTransactionsTable(recurringList, wallets, categories, sources))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recurring rules overview displayed successfully.\n";
         }
         pauseScreen();
@@ -709,42 +722,48 @@ void handleStatistics(
 
     if (choice == 1)
     {
-        if(reportTimeBasedSummary(transactions)){
+        if (reportTimeBasedSummary(transactions))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Time-based summary report generated successfully.\n";
         }
         pauseScreen();
     }
     else if (choice == 2)
     {
-        if(reportWalletBreakdown(wallets, categories, sources, transactions)){
+        if (reportWalletBreakdown(wallets, categories, sources, transactions))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Time and wallet breakdown report generated successfully.\n";
         }
         pauseScreen();
     }
     else if (choice == 3)
     {
-        if(reportMultiYearOverview(transactions)){
+        if (reportMultiYearOverview(transactions))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Multi-year overview report generated successfully.\n";
         }
         pauseScreen();
     }
     else if (choice == 4)
     {
-        if(reportIncomeBreakdownBySource(sources, transactions)){
+        if (reportIncomeBreakdownBySource(sources, transactions))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Annual income breakdown report generated successfully.\n";
         }
         pauseScreen();
     }
     else if (choice == 5)
     {
-        if(reportExpenseBreakdownByCategory(categories, transactions)){
+        if (reportExpenseBreakdownByCategory(categories, transactions))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Annual expense breakdown report generated successfully.\n";
         }
         pauseScreen();
     }
     else if (choice == 6)
     {
-        if(printTransactionTable(transactions, wallets, categories, sources)){
+        if (printTransactionTable(transactions, wallets, categories, sources))
+        {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction history displayed successfully.\n";
         }
         pauseScreen();
@@ -778,11 +797,13 @@ void handlePersistence(
         if (saveDataToFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
         {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " All financial data saved to '" << DATA_FILE << "' successfully!\n";
+            copy_file(DATA_FILE, "backup.bin");
             hasChange = false;
         }
         else
         {
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to save financial data to '" << DATA_FILE << "'.\n";
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to save financial data to '" << DATA_FILE << "'. Restoring data in file to latest save version.\n";
+            copy_file("backup.bin", DATA_FILE);
         }
         pauseScreen();
     }
@@ -800,11 +821,13 @@ void handlePersistence(
                 if (saveDataToFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
                 {
                     std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " All changed data saved to '" << DATA_FILE << "' successfully!\n";
+                    copy_file(DATA_FILE, "backup.bin");
                     hasChange = false;
                 }
                 else
                 {
-                    std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to save changed data to '" << DATA_FILE << "'. We will keep loading and ignore changes.\n";
+                    std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to save changed data to '" << DATA_FILE << "'. We will restore data to the latest save version.\n";
+                    copy_file("backup.bin", DATA_FILE);
                 }
             }
         }
@@ -815,16 +838,28 @@ void handlePersistence(
         }
         else
         {
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Could not read '" << DATA_FILE << "' (missing file or invalid format).\n";
+            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Could not read '" << DATA_FILE << "' (missing file or invalid format). We will restore data to the latest save version.\n";
+            copy_file("backup.bin", DATA_FILE);
+            if (loadDataFromFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
+            {
+                std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " All financial data reloaded from '" << DATA_FILE << "' successfully!\n";
+            }
+            else
+            {
+                std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Could not read '" << DATA_FILE << "' (missing file or invalid format).\n";
+            }
         }
         hasChange = false;
         pauseScreen();
     }
 }
 
-static std::string fitText(const std::string& text, int maxLen) {
-    if ((int)text.size() <= maxLen) return text;
-    if (maxLen <= 3) return text.substr(0, maxLen);
+static std::string fitText(const std::string &text, int maxLen)
+{
+    if ((int)text.size() <= maxLen)
+        return text;
+    if (maxLen <= 3)
+        return text.substr(0, maxLen);
     return text.substr(0, maxLen - 3) + "...";
 }
 
@@ -857,7 +892,8 @@ static void printFilteredTransactionsTable(
                   << Color::WHITE << std::setw(20) << fitText(name, 20) << Color::CYAN << " | "
                   << Color::YELLOW << std::setw(18) << fitText(getWalletNameById(t.get_WALLET(), wallets), 18) << Color::CYAN << " | "
                   << Color::BOLD << typeColor << std::right << std::setw(20) << formatCurrency(t.get_AMOUNT()) << Color::CYAN << " | "
-                  << Color::WHITE << std::left << std::setw(24) << fitText(t.get_DESC(), 24) << Color::CYAN << " |\n" << Color::RESET;
+                  << Color::WHITE << std::left << std::setw(24) << fitText(t.get_DESC(), 24) << Color::CYAN << " |\n"
+                  << Color::RESET;
     }
 
     std::cout << Color::CYAN << "+------+------------+---------+----------------------+--------------------+----------------------+--------------------------+\n"
@@ -1079,10 +1115,12 @@ void shutdownApp(
     if (saveDataToFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
     {
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " All financial data saved. Exiting Personal Finance Manager. Goodbye!\n";
+        copy_file(DATA_FILE, "backup.bin");
     }
     else
     {
         std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Failed to save financial data to '" << DATA_FILE << "'.\n";
+        copy_file("backup.bin", DATA_FILE);
     }
 }
 
