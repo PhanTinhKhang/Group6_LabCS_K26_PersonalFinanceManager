@@ -165,7 +165,7 @@
 - Report on AI usage during project
 - Fixing bug in load function when having process in recurring transaction
 - Adding early exit in record income and record expense; adding backup for storing data
-
+- Fixing bug when create back-up
 ---
 
 ## Cumulative Contributions & File Registry

@@ -104,17 +104,11 @@ void initializeApp(
     initConsole();
     if (!loadDataFromFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
     {
-        if (!copy_file("backup.bin", DATA_FILE))
+        if (!loadDataFromFile("backup.bin", wallets, categories, sources, transactions, recurringList))
         {
             seedDefaultData(wallets, categories, sources, transactions, recurringList);
         }
-        else
-        {
-            if (!loadDataFromFile(DATA_FILE, wallets, categories, sources, transactions, recurringList))
-            {
-                seedDefaultData(wallets, categories, sources, transactions, recurringList);
-            }
-        }
+        copy_file("backup.bin", DATA_FILE);
     }
     clearScreen();
     bool hadRecurring = (recurringList.getSize() > 0);
@@ -153,10 +147,11 @@ void handleRecordIncome(
     int walletId = 0;
     std::string desc;
 
-    if(inputIncome(date, sourceId, amount, walletId, desc, sources, wallets)){
+    if (inputIncome(date, sourceId, amount, walletId, desc, sources, wallets))
+    {
         addIncome(wallets, sources, transactions, date, sourceId, amount, walletId, desc);
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recorded income +" << formatCurrency(amount)
-                    << " into '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
+                  << " into '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
         hasChange = true;
     }
     pauseScreen();
@@ -190,10 +185,11 @@ void handleRecordExpense(
     int walletId = 0;
     std::string desc;
 
-    if(inputExpense(date, cateId, amount, walletId, desc, categories, wallets)){
+    if (inputExpense(date, cateId, amount, walletId, desc, categories, wallets))
+    {
         addExpense(wallets, categories, transactions, date, cateId, amount, walletId, desc);
         std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Recorded expense -" << formatCurrency(amount)
-                    << " from '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
+                  << " from '" << getWalletNameById(walletId, wallets) << "' successfully!\n";
         hasChange = true;
     }
     pauseScreen();
@@ -1084,11 +1080,14 @@ void handleManageTransactions(
         }
         DeleteTransactionResult r = deleteTransaction(transactions, wallets, index);
 
-        if (r == DEL_TRANS_CANNOT_REVERSE || r == DEL_TRANS_WALLET_NOT_FOUND) {
+        if (r == DEL_TRANS_CANNOT_REVERSE || r == DEL_TRANS_WALLET_NOT_FOUND)
+        {
             std::cout << Color::BOLD << Color::RED << "[!!] " << Color::RESET << Color::YELLOW
-                      <<    "The balance cannot be reversed. Remove the record only? "
-                            "The wallet balance will not change.\n" << Color::RESET;
-            if (readSubmenuChoice(" ([1] Yes, [0] No): ", 0, 1) == 1) r = deleteTransaction(transactions, wallets, index, true);
+                      << "The balance cannot be reversed. Remove the record only? "
+                         "The wallet balance will not change.\n"
+                      << Color::RESET;
+            if (readSubmenuChoice(" ([1] Yes, [0] No): ", 0, 1) == 1)
+                r = deleteTransaction(transactions, wallets, index, true);
         }
 
         if (r == DEL_TRANS_SUCCEEDED)

@@ -426,9 +426,17 @@ bool load(DynamicArray<Wallet> &W, DynamicArray<ExpenseCategory> &Ex,
 
 bool copy_file(string src_file, string des_file)
 {
+    if (src_file == des_file)
+    {
+        return true;
+    }
     ifstream fin(src_file, ios::binary);
+    if (!fin)
+    {
+        return false;
+    }
     ofstream fout(des_file, ios::binary);
-    if (!fin || !fout)
+    if (!fout)
     {
         return false;
     }
