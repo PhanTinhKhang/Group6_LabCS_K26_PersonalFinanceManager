@@ -4,6 +4,9 @@
 #include "../include/UITheme.h"
 #include <iostream>
 
+static void printError(const std::string& msg) {
+    std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR] " << Color::RESET << msg << "\n"; 
+}
 void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
     clearScreen();
     printHeader("TRANSFER BETWEEN WALLETS");
@@ -19,10 +22,32 @@ void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
     std::cout << "\n";
 
     int fromId = 0, toId = 0;
+    int from = -1;
     double amount = 0.0;
-    readInt("  ▸ Enter source wallet ID: ", fromId);
-    readInt("  ▸ Enter destination wallet ID: ", toId);
-    readDouble("  ▸ Enter amount (VND): ", amount);
+    bool ok = false;
+    
+    do {
+        readInt("  ▸ Enter source wallet ID: ", fromId);
+        from = findWalletIndexById(fromId, wallets);
+        ok = false;
+        if (from == -1) printError("Wallet not found, try again.");
+        else if (wallets[from].get_BALANCE() <= 0) printError("This wallet is empty, choose another.");
+        else ok = true;
+    } while (!ok);
+
+    do {
+        readInt("  ▸ Enter destination wallet ID: ", toId);
+        ok = false;
+        if (!existWallet(wallets, toId)) printError("Wallet not found, try again.");
+        else if (toId == fromId) printError("Must be different from source, try again.");
+        else ok = true;
+    } while (!ok);
+
+    do {
+        readDouble("  ▸ Enter amount (VND): ", amount);
+        ok = amount <= wallets[from].get_BALANCE();
+        if (!ok) printError("Insufficient balance. Available: " + formatCurrency(wallets[from].get_BALANCE()));
+    } while (!ok);
 
     TransferResult res = transferBetweenWallets(wallets, fromId, toId, amount);
 

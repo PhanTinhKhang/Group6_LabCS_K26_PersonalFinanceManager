@@ -1047,7 +1047,6 @@ void handleManageTransactions(
             desc = t.get_DESC();
         }
 
-        // Đã chỉnh đúng thứ tự tham số: (transactions, sources, categories, wallets, ...)
         EditTransactionResult r = editTransaction(transactions, sources, categories, wallets,
                                                   index, newDate, newCat, newAmount, desc);
         if (r == EDIT_TRANS_SUCCEEDED)
@@ -1084,6 +1083,14 @@ void handleManageTransactions(
             return;
         }
         DeleteTransactionResult r = deleteTransaction(transactions, wallets, index);
+
+        if (r == DEL_TRANS_CANNOT_REVERSE || r == DEL_TRANS_WALLET_NOT_FOUND) {
+            std::cout << Color::BOLD << Color::RED << "[!!] " << Color::RESET << Color::YELLOW
+                      <<    "The balance cannot be reversed. Remove the record only? "
+                            "The wallet balance will not change.\n" << Color::RESET;
+            if (readSubmenuChoice(" ([1] Yes, [0] No): ", 0, 1) == 1) r = deleteTransaction(transactions, wallets, index, true);
+        }
+
         if (r == DEL_TRANS_SUCCEEDED)
         {
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction deleted and wallet balance restored!\n";

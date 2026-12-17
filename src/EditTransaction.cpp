@@ -31,9 +31,14 @@ const Date& newDate, int NewSourceID, double newAmount, const std::string& newDe
 DeleteTransactionResult deleteTransaction
 (DynamicArray<Transaction> &trans,
 DynamicArray<Wallet> &wallets,
-int index) {
+int index, bool keepBalance) {
     if(index < 0 || index >= trans.getSize()) return DEL_TRANS_INVALID_INDEX;
     
+    if(keepBalance) {
+        trans.pop(index);
+        return DEL_TRANS_SUCCEEDED;
+    }
+
     Transaction& t = trans[index];
     int w = findWalletIndexById(t.get_WALLET(),wallets);
     if(w == -1) return DEL_TRANS_WALLET_NOT_FOUND;
