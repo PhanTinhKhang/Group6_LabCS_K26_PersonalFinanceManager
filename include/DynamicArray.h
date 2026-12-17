@@ -1,7 +1,6 @@
 #ifndef DYNAMICARRAY_H
 #define DYNAMICARRAY_H
 #include <iostream>
-//declare dynamicarray class
 
 template <typename T>
 class DynamicArray{
@@ -31,7 +30,6 @@ class DynamicArray{
         delete[] data;
     }
 
-    // Copy Constructor
     DynamicArray(const DynamicArray& other) : capacity(other.capacity), size(other.size) {
         data = new T[capacity];
         for (int i = 0; i < size; ++i) {
@@ -39,7 +37,6 @@ class DynamicArray{
         }
     }
 
-    // Copy Assignment Operator
     DynamicArray& operator=(const DynamicArray& other) {
         if (this == &other) return *this;
         delete[] data;

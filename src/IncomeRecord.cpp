@@ -8,7 +8,9 @@ bool inputIncome(Date &date, int &sourceId, double &amount, int &walletId, std::
     std::cout << "-------------Income Record-------------\n";
     bool ok = false;
     readDate("Date: ", date);
+    if (std::cin.eof()) return false;
     readInt("SourceID: ", sourceId);
+    if (std::cin.eof()) return false;
     int S_size = sources.getSize();
     for(int i = 0; i < S_size; i++){
         if(sourceId == sources[i].get_id()){
@@ -22,7 +24,9 @@ bool inputIncome(Date &date, int &sourceId, double &amount, int &walletId, std::
     }
     ok = false;
     readDouble("Amount: ", amount);
+    if (std::cin.eof()) return false;
     readInt("WalletID: ", walletId);
+    if (std::cin.eof()) return false;
     int W_size = wallets.getSize();
     for(int i = 0; i < W_size; i++){
         if(walletId == wallets[i].get_ID()){

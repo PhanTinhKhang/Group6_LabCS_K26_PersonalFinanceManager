@@ -125,7 +125,7 @@ void renderDashboard(DynamicArray<Wallet>& wallets) {
               << Color::GRAY << std::left << std::setw(52) << "Record daily purchase, bill or expenditure" << Color::RESET << Color::CYAN << "│\n";
     std::cout << "│    " << Color::CYAN << "[3]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Wallet Management" << Color::RESET
               << Color::GRAY << std::left << std::setw(52) << "View, create, edit or remove wallet accounts" << Color::RESET << Color::CYAN << "│\n";
-/*Add*/    std::cout << "│    " << Color::CYAN << "[4]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Manage Transactions" << Color::RESET
+    std::cout << "│    " << Color::CYAN << "[4]" << Color::RESET << " " << Color::WHITE << std::left << std::setw(26) << "Manage Transactions" << Color::RESET
               << Color::GRAY << std::left << std::setw(52) << "View, filter, edit or delete recorded transactions" << Color::RESET << Color::CYAN << "│\n";
     std::cout << "│" << std::string(86, ' ') << "│\n";
     std::cout << "│  " << Color::GRAY << "ANALYTICS & AUTOMATION" << Color::CYAN << std::string(62, ' ') << "│\n";

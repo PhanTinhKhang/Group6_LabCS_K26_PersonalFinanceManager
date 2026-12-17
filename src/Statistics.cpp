@@ -18,6 +18,7 @@ void readYearsSelection(DynamicArray<int>& years){
     int count=0;
     while(true){
         readInt(" How many years do you want to analyze (1 - 10)? ", count, "  [!] Invalid number, try again.\n");
+        if(std::cin.eof()){ years.clear(); return; }
         if(count>=1 && count<=10){
             break;
         }
@@ -28,6 +29,7 @@ void readYearsSelection(DynamicArray<int>& years){
         int y=0;
         while(true){
             readInt("  Enter Year #" + std::to_string(i+1) + " (1900 - 2100): ", y, "  [!] Invalid year, try again.\n");
+            if(std::cin.eof()){ years.clear(); return; }
             if(y<1900 || y>2100){
                 std::cout << "  [!] Year must be between 1900 and 2100.\n";
                 continue;
@@ -152,6 +154,7 @@ bool reportWalletBreakdown(
 bool reportMultiYearOverview(DynamicArray<Transaction>& transactions){
     DynamicArray<int> years;
     readYearsSelection(years);
+    if(years.getSize()==0) return false;
     double grandIn=0.0, grandOut=0.0;
     std::cout << "\n========================================================================================\n";
     std::cout << " MULTI-YEAR INCOME / EXPENSE OVERVIEW\n";
@@ -197,6 +200,7 @@ bool reportIncomeBreakdownBySource(
 ){
     DynamicArray<int> years;
     readYearsSelection(years);
+    if(years.getSize()==0) return false;
 
     double totalIn=0.0;
     DynamicArray<double> perSource;
@@ -246,6 +250,7 @@ bool reportExpenseBreakdownByCategory(
 ){
     DynamicArray<int> years;
     readYearsSelection(years);
+    if(years.getSize()==0) return false;
     double totalOut=0.0;
     DynamicArray<double> perCategory;
     for(int i=0; i<categories.getSize(); i++){
