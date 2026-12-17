@@ -7,12 +7,26 @@
 static void printError(const std::string& msg) {
     std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR] " << Color::RESET << msg << "\n"; 
 }
+
 void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
     clearScreen();
     printHeader("TRANSFER BETWEEN WALLETS");
 
     if (wallets.getSize() < 2) {
-        std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " You need at least two wallets to transfer money.\n";
+        printError("You need at least two wallets to transfer money.");
+        pauseScreen();
+        return;
+    }
+
+    bool hasFundedWallet = false;
+    for (int i = 0; i < wallets.getSize(); ++i) {
+        if (wallets[i].get_BALANCE() > 0.0) {
+            hasFundedWallet = true;
+            break;
+        }
+    }
+    if (!hasFundedWallet) {
+        printError("All wallets have a zero balance. Record income or fund a wallet before transferring.");
         pauseScreen();
         return;
     }
@@ -25,9 +39,11 @@ void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
     int from = -1;
     double amount = 0.0;
     bool ok = false;
-    
+
     do {
-        readInt("  ▸ Enter source wallet ID: ", fromId);
+        if (!readIntOrCancel("  ▸ Enter source wallet ID (or 0 to cancel): ", fromId)) {
+            return;
+        }
         from = findWalletIndexById(fromId, wallets);
         ok = false;
         if (from == -1) printError("Wallet not found, try again.");
@@ -36,7 +52,9 @@ void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
     } while (!ok);
 
     do {
-        readInt("  ▸ Enter destination wallet ID: ", toId);
+        if (!readIntOrCancel("  ▸ Enter destination wallet ID (or 0 to cancel): ", toId)) {
+            return;
+        }
         ok = false;
         if (!existWallet(wallets, toId)) printError("Wallet not found, try again.");
         else if (toId == fromId) printError("Must be different from source, try again.");
@@ -44,8 +62,10 @@ void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
     } while (!ok);
 
     do {
-        readDouble("  ▸ Enter amount (VND): ", amount);
-        ok = amount <= wallets[from].get_BALANCE();
+        if (!readDoubleOrCancel("  ▸ Enter amount (VND, or 0 to cancel): ", amount)) {
+            return;
+        }
+        ok = (amount <= wallets[from].get_BALANCE() + 0.0001);
         if (!ok) printError("Insufficient balance. Available: " + formatCurrency(wallets[from].get_BALANCE()));
     } while (!ok);
 
@@ -60,23 +80,23 @@ void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
             break;
 
         case TRANSFER_INSUFFICIENT_FUNDS:
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Insufficient balance in source wallet.\n";
+            printError("Insufficient balance in source wallet.");
             break;
 
         case TRANSFER_INVALID_AMOUNT:
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Transferred amount must be positive.\n";
+            printError("Transferred amount must be positive.");
             break;
 
         case TRANSFER_SAME_WALLET: 
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Source and Destination wallets must be different.\n";
+            printError("Source and Destination wallets must be different.");
             break;
 
         case TRANSFER_WALLET_NOT_FOUND:
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Either source or destination wallet doesn't exist.\n";
+            printError("Either source or destination wallet doesn't exist.");
             break;
 
         default:
-            std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Unknown transfer error occurred.\n";
+            printError("Unknown transfer error occurred.");
             break;
     }
 

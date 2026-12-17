@@ -67,7 +67,6 @@ bool parseDate(const std::string& input, Date &output) {
     } 
     if (token[0].size() > 2 || token[2].size() != 4) return false;
 
-    //chuyển month -> số
     int m; 
     if (isDig(token[1][0])) {
         if (token[1].size() > 2) return false;
@@ -141,7 +140,7 @@ void readDate(const std::string& prompt, Date& out) {
     std::string line;
     while (true) {
         std::cout << prompt;
-        std::getline(std::cin, line);
+        if (!std::getline(std::cin, line)) return;
         if (parseDate(line, out)) return;
         std::cout << "Invalid date, try again.\n";
     }
@@ -153,8 +152,18 @@ void readInt(const std::string& prompt, int& out, const std::string& errorMsg) {
     std::string line;
     while (true) {
         std::cout << prompt;
-        std::getline(std::cin, line);
+        if (!std::getline(std::cin, line)) return;
         if (parseInt(line, out)) return;
+        std::cout << Color::BOLD << Color::RED << "[!] " << Color::RESET << errorMsg;
+    }
+}
+bool readIntOrCancel(const std::string& prompt, int& out, const std::string& errorMsg) {
+    std::string line;
+    while (true) {
+        std::cout << prompt;
+        if (!std::getline(std::cin, line)) return false;
+        if (trimInput(line) == "0") return false;
+        if (parseInt(line, out)) return true;
         std::cout << Color::BOLD << Color::RED << "[!] " << Color::RESET << errorMsg;
     }
 }
@@ -162,8 +171,18 @@ void readDouble(const std::string& prompt, double& out) {
     std::string line;
     while (true) {
         std::cout << prompt;
-        std::getline(std::cin, line);
+        if (!std::getline(std::cin, line)) return;
         if (parseDouble(line, out)) return;
+        std::cout << Color::BOLD << Color::RED << "[!] " << Color::RESET << "Invalid amount, try again.\n";
+    }
+}
+bool readDoubleOrCancel(const std::string& prompt, double& out) {
+    std::string line;
+    while (true) {
+        std::cout << prompt;
+        if (!std::getline(std::cin, line)) return false;
+        if (trimInput(line) == "0") return false;
+        if (parseDouble(line, out)) return true;
         std::cout << Color::BOLD << Color::RED << "[!] " << Color::RESET << "Invalid amount, try again.\n";
     }
 }

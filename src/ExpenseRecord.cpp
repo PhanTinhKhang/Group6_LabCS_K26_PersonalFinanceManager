@@ -5,7 +5,9 @@
 bool inputExpense(Date &date, int &cateId, double &amount, int &walletId, std::string &desc, DynamicArray<ExpenseCategory>& expenses, DynamicArray<Wallet>& wallets) {
     std::cout << "----------Expense Record----------\n";
     readDate("Date: ", date);
+    if (std::cin.eof()) return false;
     readInt("CategoryID: ", cateId);
+    if (std::cin.eof()) return false;
     bool ok = false;
     int E_size = expenses.getSize();
     for(int i = 0; i < E_size; i++){
@@ -20,7 +22,9 @@ bool inputExpense(Date &date, int &cateId, double &amount, int &walletId, std::s
     }
     ok = false;
     readDouble("Amount: ", amount);
+    if (std::cin.eof()) return false;
     readInt("WalletID: ", walletId);
+    if (std::cin.eof()) return false;
     int W_size = wallets.getSize();
     for(int i = 0; i < W_size; i++){
         if(walletId == wallets[i].get_ID()){
@@ -45,7 +49,7 @@ bool addExpense(DynamicArray<Wallet>& wallets, DynamicArray<ExpenseCategory>& ca
     int idx = findWalletIndexById(walletId, wallets);
     if (idx == -1) return false;
 
-    if (!wallets[idx].Withdrawal(amount)) return false;   // thiếu tiền thì không lưu
+    if (!wallets[idx].Withdrawal(amount)) return false;
     transactions.push(Transaction(Expense, date, cateId, amount, walletId, desc));
     return true;
 }

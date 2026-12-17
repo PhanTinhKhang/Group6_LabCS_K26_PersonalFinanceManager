@@ -38,9 +38,7 @@ class Wallet {
         } else return false;
     }
 };
-//Change printWallet to declaration only, moving src to Wallet.cpp
 void printWallet(const Wallet& item);
-// Add more wallet function
 int findWalletIndexById(const int& id, DynamicArray<Wallet>& wallets);
 bool createWallet(DynamicArray<Wallet>& wallets, const int& id, const std::string& name, double initialBalance);
 bool editWalletName(DynamicArray<Wallet>& wallets, const int& id, const std::string& newName);
@@ -49,7 +47,6 @@ void viewWallets(DynamicArray<Wallet>& wallets);
 double getTotalBalance(DynamicArray<Wallet>& wallets);
 std::string getWalletNameById(const int& id, DynamicArray<Wallet>& wallets);
 
-// Wallet Transfer
 enum TransferResult {
     TRANSFER_SUCCEEDED,
     TRANSFER_INVALID_AMOUNT,
