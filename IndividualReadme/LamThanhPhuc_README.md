@@ -112,9 +112,26 @@
 
   * Adding features to show statistics in functions `reportTimeBasedSummary`, `reportWalletBreakdown`, `reportMultiYearOverview`, `reportIncomeBreakdownBySource`, and `reportExpenseBreakdownByCategory`.
 
-  #### Key Commits / PRs:
+#### Key Commits / PRs:
 
 * `feat: adding functions to hanle statistic reports.`
+
+### Week 6: Fix bugs and add AI declaration
+
+* **Branch:** main
+
+* \[x\] **Fix display errors (Task 1):**
+
+ * Display both error message and success message at the same time.
+
+* \[x\] **Add AI declaration (Task 2):**
+
+ * Add AI declaration.
+
+#### Key Commits / PRs:
+
+* `Fix: Display error`
+* `Add AI Declaration`
 
 ## Cumulative Contributions & File Registry
 
@@ -128,4 +145,5 @@
 | `test/test_recurring_manager.cpp` | Test Source | Automated unit testing for recurring transactions execution and duplicate prevention | 
 | `include/Statistics.h` | Header | Declarations for time-based, wallet-based, multi-year, and category/source breakdown reports | 
 | `src/Statistics.cpp` | Source | Implementation of all financial statistics and reporting functions | 
+| `reports/AI_declaration_Lam_Thanh_Phuc.md` | Documentation | AI declaration
 | `IndividualReadme/LamThanhPhuc_README.md` | Documentation | Personal weekly progress log and milestone tracker | 
