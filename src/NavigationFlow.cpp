@@ -569,7 +569,100 @@ void handleMasterDataManagement(
     }
     else if (choice == 7)
     {
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Master data list displayed successfully.\n";
+        clearScreen();
+        printHeader("MASTER DATA OVERVIEW");
+
+        std::cout << " " << Color::BOLD << Color::WHITE << "Expense Categories Summary:" << Color::RESET << "\n";
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n";
+        std::cout << "|  ID  | Category Name            | Transactions | Total Amount (VND)   | Recurring |\n";
+        std::cout << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+        if (categories.getSize() == 0)
+        {
+            std::cout << Color::CYAN << "| " << Color::RESET << std::left << std::setw(81) << "No expense categories defined." << Color::CYAN << " |\n" << Color::RESET;
+        }
+        else
+        {
+            for (int i = 0; i < categories.getSize(); ++i)
+            {
+                int cid = categories[i].get_id();
+                std::string cname = categories[i].get_name();
+                if (cname.size() > 24)
+                {
+                    cname = cname.substr(0, 21) + "...";
+                }
+                int txCount = 0;
+                double txTotal = 0.0;
+                for (int j = 0; j < transactions.getSize(); ++j)
+                {
+                    if (transactions[j].get_TYPE() == Expense && transactions[j].get_SOURCE_OR_CATEGORY_ID() == cid)
+                    {
+                        txCount++;
+                        txTotal += transactions[j].get_AMOUNT();
+                    }
+                }
+                int recCount = 0;
+                for (int j = 0; j < recurringList.getSize(); ++j)
+                {
+                    if (recurringList[j].getType() == Expense && recurringList[j].getSourceOrCatId() == cid)
+                    {
+                        recCount++;
+                    }
+                }
+                std::cout << Color::CYAN << "| " << Color::YELLOW << std::right << std::setw(4) << cid << Color::CYAN << " | "
+                          << Color::WHITE << std::left << std::setw(24) << cname << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(12) << txCount << Color::CYAN << " | "
+                          << Color::RED << std::right << std::setw(20) << formatCurrency(txTotal) << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(9) << recCount << Color::CYAN << " |\n" << Color::RESET;
+            }
+        }
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+
+        std::cout << "\n " << Color::BOLD << Color::WHITE << "Income Sources Summary:" << Color::RESET << "\n";
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n";
+        std::cout << "|  ID  | Source Name              | Transactions | Total Amount (VND)   | Recurring |\n";
+        std::cout << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+        if (sources.getSize() == 0)
+        {
+            std::cout << Color::CYAN << "| " << Color::RESET << std::left << std::setw(81) << "No income sources defined." << Color::CYAN << " |\n" << Color::RESET;
+        }
+        else
+        {
+            for (int i = 0; i < sources.getSize(); ++i)
+            {
+                int sid = sources[i].get_id();
+                std::string sname = sources[i].get_name();
+                if (sname.size() > 24)
+                {
+                    sname = sname.substr(0, 21) + "...";
+                }
+                int txCount = 0;
+                double txTotal = 0.0;
+                for (int j = 0; j < transactions.getSize(); ++j)
+                {
+                    if (transactions[j].get_TYPE() == Income && transactions[j].get_SOURCE_OR_CATEGORY_ID() == sid)
+                    {
+                        txCount++;
+                        txTotal += transactions[j].get_AMOUNT();
+                    }
+                }
+                int recCount = 0;
+                for (int j = 0; j < recurringList.getSize(); ++j)
+                {
+                    if (recurringList[j].getType() == Income && recurringList[j].getSourceOrCatId() == sid)
+                    {
+                        recCount++;
+                    }
+                }
+                std::cout << Color::CYAN << "| " << Color::YELLOW << std::right << std::setw(4) << sid << Color::CYAN << " | "
+                          << Color::WHITE << std::left << std::setw(24) << sname << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(12) << txCount << Color::CYAN << " | "
+                          << Color::GREEN << std::right << std::setw(20) << formatCurrency(txTotal) << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(9) << recCount << Color::CYAN << " |\n" << Color::RESET;
+            }
+        }
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+        std::cout << std::left << "\n " << Color::GRAY << "Total Expense Categories: " << Color::WHITE << categories.getSize()
+                  << Color::GRAY << " | Total Income Sources: " << Color::WHITE << sources.getSize() << Color::RESET << "\n";
         pauseScreen();
     }
 }

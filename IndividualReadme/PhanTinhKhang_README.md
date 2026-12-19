@@ -144,9 +144,11 @@
   - Added floating-point tolerance (`0.0001`) and zero-clamping in `Wallet::Withdrawal()` (`include/Wallet.h`) and `editTransaction()` (`src/EditTransaction.cpp`) to avoid false insufficient-balance rejections when draining a wallet to zero.
   - Added near-zero snapping (`(-0.005, 0.005)` -> `0.0`) in `formatCurrency()` (`src/Dashboard.cpp`) to prevent `-0.00 VND` display artifacts.
   - Increased the integer-digit limit in `parseDouble()` (`src/InputValidator.cpp`) from 9 to 12 digits (`< 1,000,000,000,000`) to support large VND amounts (1B+ VND).
-- [x] **Filtered Transactions Table Alignment & Early Wallet ID Validation (`a710d6f`, `9ff2c2f`):**
+- [x] **Filtered Transactions Table Alignment, Early Wallet ID Validation & Master Data Overview (`a710d6f`, `9ff2c2f`):**
   - Added `fitText()` truncation helper in `src/NavigationFlow.cpp` and applied it to `Category/Source`, `Wallet`, and `Description` columns in `printFilteredTransactionsTable()` to prevent ASCII border misalignment on long strings.
   - Added an early `existWallet(wallets, id)` check in `handleWalletManagement()` (`src/NavigationFlow.cpp`) immediately after reading the new Wallet ID so duplicate IDs abort before prompting for name and initial balance.
+  - Upgraded `handleMasterDataManagement()` option `[7]` (`View Master Data`) in `src/NavigationFlow.cpp` to display detailed Expense Categories and Income Sources summary tables (transaction count, total amount, and linked recurring rule count, with 24-character name truncation).
+  - Added `*.bin` to `.gitignore` to ignore generated binary data files (`finance_data.bin`, `backup.bin`).
   - Verified full build (`g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp`) with 0 warnings and all 14/14 unit tests passing after integrating `FileStorage` updates.
 
 #### Key Commits / PRs:
