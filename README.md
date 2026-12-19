@@ -64,13 +64,13 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o app
    * `[5]` **Master Data Management** — Add, edit, or remove expense categories and income sources.
    * `[6]` **Recurring Transactions** — Create, view, run, or delete monthly recurring rules.
    * `[7]` **Financial Analytics** — Generate summary, wallet, multi-year, and breakdown reports.
-   * `[8]` **Save & Load Data** — Manually save to `finance_data.bin` or reload from disk.
+   * `[8]` **Save & Load Data** — Manually save to `finance_data.bin` (with `backup.bin` sync) or reload from disk (with unsaved-change prompts).
    * `[0]` **Exit Application** — Save data (`finance_data.bin` + `backup.bin`) and exit cleanly.
 
 2. **First Launch & Auto-Save Behavior:**
    * Always launch the executable from the project root directory (where `finance_data.bin` and `backup.bin` are stored).
    * On first launch (when no save file exists yet), the app seeds 3 starter wallets (`Physical Cash`, `Techcombank Debit`, `MoMo E-Wallet` with `0.00 VND`), 5 expense categories, and 3 income sources.
-   * Previously saved data is loaded automatically whenever you reopen the app.
+   * Previously saved data is loaded automatically whenever you reopen the app (falling back to `backup.bin` if `finance_data.bin` is missing or corrupted), and any due monthly recurring transactions are processed on startup.
    * **Reset to Default Data:** Delete **both** `finance_data.bin` and `backup.bin` before launching `.\app.exe` (`Remove-Item finance_data.bin, backup.bin -ErrorAction SilentlyContinue` in PowerShell, or `rm -f finance_data.bin backup.bin` on Linux/macOS).
    * **Important:** Exit using **`[0] Exit Application`** (or save manually via `[8]` → `[1]`) so changes are written to disk; terminating with `Ctrl+C` or closing the window skips exit saving.
 
@@ -78,7 +78,7 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o app
 
 ## Running Unit Tests
 
-All standalone `<cassert>` unit tests are stored in `test/`. Example commands to compile and run a test (e.g., `test/test_persistence.cpp`):
+All standalone unit tests (`<cassert>` and console verification suites) are stored in `test/`. Example commands to compile and run a test (e.g., `test/test_persistence.cpp`):
 
 #### Windows (PowerShell)
 ```powershell
@@ -104,11 +104,13 @@ Group6_LabCS_K26_PersonalFinanceManager/
 ├── docs/              # Design mockups, Git guide, specification PDF & rules
 ├── IndividualReadme/  # Weekly contribution logs for each member
 ├── reports/           # Archived weekly reports & AI declarations
+├── .gitignore         # Git ignore rules for build artifacts and local binaries
 ├── .mailmap           # Normalized Git contributor identity mapping
 └── README.md          # Build, run, and project documentation
 ```
 
 ## Documentation
+* [Project Specification (PDF)](docs/Project%20-%20Personal%20Finance%20Manager.pdf)
 * [CLI Dashboard Wireframe & Flow](docs/DASHBOARD_CLI_DESIGN.md)
 * [Git Rules & Conflict Prevention Guide](docs/GIT_WORKFLOW_GUIDE.md)
 * [Weekly Report Submission Rules](docs/submitRule.txt)
