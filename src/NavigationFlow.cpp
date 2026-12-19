@@ -1272,6 +1272,7 @@ void handleManageTransactions(
         {
             return;
         }
+        bool balanceKept = false;
         DeleteTransactionResult r = deleteTransaction(transactions, wallets, index);
 
         if (r == DEL_TRANS_CANNOT_REVERSE || r == DEL_TRANS_WALLET_NOT_FOUND)
@@ -1281,12 +1282,22 @@ void handleManageTransactions(
                          "The wallet balance will not change.\n"
                       << Color::RESET;
             if (readSubmenuChoice(" ([1] Yes, [0] No): ", 0, 1) == 1)
+            {
                 r = deleteTransaction(transactions, wallets, index, true);
+                balanceKept = (r == DEL_TRANS_SUCCEEDED);
+            }
         }
 
         if (r == DEL_TRANS_SUCCEEDED)
         {
-            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction deleted and wallet balance restored!\n";
+            if (balanceKept)
+            {
+                std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction record deleted (wallet balance unchanged)!\n";
+            }
+            else
+            {
+                std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction deleted and wallet balance restored!\n";
+            }
             hasChange = true;
         }
         else if (r == DEL_TRANS_INVALID_INDEX)
