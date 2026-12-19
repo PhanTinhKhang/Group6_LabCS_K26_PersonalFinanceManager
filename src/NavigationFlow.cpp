@@ -448,8 +448,7 @@ void handleMasterDataManagement(
     if (choice == 1)
     {
         int id = 0;
-        readInt(" Enter Expense Category ID (positive integer): ", id);
-        if (std::cin.eof()) return;
+        if (!readIntOrCancel(" Enter Expense Category ID (positive integer, or 0 to cancel): ", id)) return;
         std::string name = readNonEmptyLine(" Enter Category Name: ");
         if (name.empty() || std::cin.eof()) return;
         if (add(categories, ExpenseCategory(id, name)))
@@ -466,7 +465,7 @@ void handleMasterDataManagement(
     else if (choice == 2)
     {
         int id = 0;
-        readInt(" Enter Expense Category ID to edit: ", id);
+        if (!readIntOrCancel(" Enter Expense Category ID to edit (or 0 to cancel): ", id)) return;
         int idx = -1;
         if (search(id, categories, idx))
         {
@@ -485,7 +484,7 @@ void handleMasterDataManagement(
     else if (choice == 3)
     {
         int id = 0;
-        readInt(" Enter Expense Category ID to delete: ", id);
+        if (!readIntOrCancel(" Enter Expense Category ID to delete (or 0 to cancel): ", id)) return;
         if (hasMasterTransactions(Expense, id, transactions))
         {
             std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Expense Category ID " << id << " because existing transactions reference it.\n";
@@ -509,8 +508,7 @@ void handleMasterDataManagement(
     else if (choice == 4)
     {
         int id = 0;
-        readInt(" Enter Income Source ID (positive integer): ", id);
-        if (std::cin.eof()) return;
+        if (!readIntOrCancel(" Enter Income Source ID (positive integer, or 0 to cancel): ", id)) return;
         std::string name = readNonEmptyLine(" Enter Source Name: ");
         if (name.empty() || std::cin.eof()) return;
         if (add(sources, IncomeSource(id, name)))
@@ -527,7 +525,7 @@ void handleMasterDataManagement(
     else if (choice == 5)
     {
         int id = 0;
-        readInt(" Enter Income Source ID to edit: ", id);
+        if (!readIntOrCancel(" Enter Income Source ID to edit (or 0 to cancel): ", id)) return;
         int idx = -1;
         if (search(id, sources, idx))
         {
@@ -546,7 +544,7 @@ void handleMasterDataManagement(
     else if (choice == 6)
     {
         int id = 0;
-        readInt(" Enter Income Source ID to delete: ", id);
+        if (!readIntOrCancel(" Enter Income Source ID to delete (or 0 to cancel): ", id)) return;
         if (hasMasterTransactions(Income, id, transactions))
         {
             std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Income Source ID " << id << " because existing transactions reference it.\n";

@@ -148,6 +148,7 @@
   - Added `fitText()` truncation helper in `src/NavigationFlow.cpp` and applied it to `Category/Source`, `Wallet`, and `Description` columns in `printFilteredTransactionsTable()` to prevent ASCII border misalignment on long strings.
   - Added an early `existWallet(wallets, id)` check in `handleWalletManagement()` (`src/NavigationFlow.cpp`) immediately after reading the new Wallet ID so duplicate IDs abort before prompting for name and initial balance.
   - Upgraded `handleMasterDataManagement()` option `[7]` (`View Master Data`) in `src/NavigationFlow.cpp` to display detailed Expense Categories and Income Sources summary tables (transaction count, total amount, and linked recurring rule count, with 24-character name truncation).
+  - Upgraded `handleMasterDataManagement()` option `[7]` (`View Master Data`) in `src/NavigationFlow.cpp` to display detailed Expense Categories and Income Sources summary tables (transaction count, total amount, and linked recurring rule count, with 24-character name truncation), and added `0`-to-cancel (`readIntOrCancel`) across options `[1]`–`[6]`.
   - Added `*.bin` to `.gitignore` to ignore generated binary data files (`finance_data.bin`, `backup.bin`).
   - Verified full build (`g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp`) with 0 warnings and all 14/14 unit tests passing after integrating `FileStorage` updates.
 
