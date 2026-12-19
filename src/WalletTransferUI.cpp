@@ -100,5 +100,4 @@ void handleWalletsTransfer(DynamicArray<Wallet>& wallets, bool& hasChange) {
             break;
     }
 
-    pauseScreen();
 }

@@ -11,7 +11,26 @@
 #include <iomanip>
 #include <iostream>
 using namespace std;
+static bool pauseSubmenu() {
+    std::string input;
+    while(true) {
+        std::cout << "\n " << Color::GRAY << " Press [Enter] to continue (or any non-zero number to return): " << Color::RESET;
+        if(!std::getline(std::cin, input)) {
+            return false;
+        }
 
+        if(input.empty()) {
+            return true;
+        }
+
+        int num = 0;
+        if(parseInt(input,num) && num != 0) {
+            return false;
+        }
+        std::cout << "  " << Color::BOLD << Color::RED << "[!]" << Color::RESET 
+                  << " Invalid input. Press [Enter] or enter a non-zero number.\n";
+    }
+}
 static int readSubmenuChoice(const std::string &prompt, int minChoice, int maxChoice)
 {
     while (true)
@@ -288,6 +307,8 @@ void handleWalletManagement(
     DynamicArray<RecurringTransaction> &recurringList,
     bool &hasChange)
 {
+    int choice;
+    do {
     clearScreen();
     printHeader("WALLET MANAGEMENT");
     viewWallets(wallets);
@@ -295,12 +316,11 @@ void handleWalletManagement(
     std::cout << "  " << Color::CYAN << "[2]" << Color::RESET << " Edit Wallet Name\n";
     std::cout << "  " << Color::CYAN << "[3]" << Color::RESET << " Delete Wallet\n";
     std::cout << "  " << Color::CYAN << "[4]" << Color::RESET << " Transfer Between Wallets\n";
-    std::cout << "  " << Color::CYAN << "[5]" << Color::RESET << " View Wallets Overview\n";
     std::cout << "  " << Color::BOLD << Color::RED << "[0]" << Color::RESET << " Return to Dashboard\n";
     std::cout << Color::CYAN << "----------------------------------------------------------------------------------------\n"
               << Color::RESET;
 
-    int choice = readSubmenuChoice("  ▸ Select option (0 - 5): ", 0, 5);
+    choice = readSubmenuChoice("  ▸ Select option (0 - 4): ", 0, 4);
     if (choice == 0)
     {
         return;
@@ -339,7 +359,7 @@ void handleWalletManagement(
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Wallet '" << name << "' (ID: " << id << ") created successfully!\n";
             hasChange = true;
         }
-        pauseScreen();
+        if(!pauseSubmenu()) return;
     }
     else if (choice == 2)
     {
@@ -370,7 +390,7 @@ void handleWalletManagement(
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS] " << Color::RESET << " Edit Wallet ID " << id << "'s name successfully!\n";
             hasChange = true;
         }
-        pauseScreen();
+        if(!pauseSubmenu()) return;
     }
     else if (choice == 3)
     {
@@ -393,30 +413,30 @@ void handleWalletManagement(
         } while (!foundWallet);
 
         if (hasWalletTransactions(id, transactions))
-        {
+            {
             std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Wallet ID " << id << " because existing transactions reference it.\n";
-        }
+            }
         else if (deleteWallet(wallets, id))
-        {
+            {
             int removedRules = removeRecurringByWallet(id, recurringList);
             std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Wallet ID " << id << " deleted successfully!\n";
             hasChange = true;
             if (removedRules > 0)
-            {
+                {
                 std::cout << " " << Color::YELLOW << "[INFO]" << Color::RESET << " Removed " << removedRules << " linked recurring rule(s).\n";
+                }
             }
+        if(!pauseSubmenu()) return;
         }
-        pauseScreen();
-    }
     else if (choice == 4)
-    {
+        {
         handleWalletsTransfer(wallets, hasChange);
-    }
-    else if (choice == 5)
-    {
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Wallet overview displayed successfully.\n";
-        pauseScreen();
-    }
+        if(!pauseSubmenu()) return;
+        }
+    else if (choice == 5) {
+
+        }
+    } while (choice != 0);
 }
 
 void handleMasterDataManagement(
