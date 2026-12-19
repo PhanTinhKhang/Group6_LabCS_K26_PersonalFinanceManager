@@ -448,8 +448,7 @@ void handleMasterDataManagement(
     if (choice == 1)
     {
         int id = 0;
-        readInt(" Enter Expense Category ID (positive integer): ", id);
-        if (std::cin.eof()) return;
+        if (!readIntOrCancel(" Enter Expense Category ID (positive integer, or 0 to cancel): ", id)) return;
         std::string name = readNonEmptyLine(" Enter Category Name: ");
         if (name.empty() || std::cin.eof()) return;
         if (add(categories, ExpenseCategory(id, name)))
@@ -466,7 +465,7 @@ void handleMasterDataManagement(
     else if (choice == 2)
     {
         int id = 0;
-        readInt(" Enter Expense Category ID to edit: ", id);
+        if (!readIntOrCancel(" Enter Expense Category ID to edit (or 0 to cancel): ", id)) return;
         int idx = -1;
         if (search(id, categories, idx))
         {
@@ -485,7 +484,7 @@ void handleMasterDataManagement(
     else if (choice == 3)
     {
         int id = 0;
-        readInt(" Enter Expense Category ID to delete: ", id);
+        if (!readIntOrCancel(" Enter Expense Category ID to delete (or 0 to cancel): ", id)) return;
         if (hasMasterTransactions(Expense, id, transactions))
         {
             std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Expense Category ID " << id << " because existing transactions reference it.\n";
@@ -509,8 +508,7 @@ void handleMasterDataManagement(
     else if (choice == 4)
     {
         int id = 0;
-        readInt(" Enter Income Source ID (positive integer): ", id);
-        if (std::cin.eof()) return;
+        if (!readIntOrCancel(" Enter Income Source ID (positive integer, or 0 to cancel): ", id)) return;
         std::string name = readNonEmptyLine(" Enter Source Name: ");
         if (name.empty() || std::cin.eof()) return;
         if (add(sources, IncomeSource(id, name)))
@@ -527,7 +525,7 @@ void handleMasterDataManagement(
     else if (choice == 5)
     {
         int id = 0;
-        readInt(" Enter Income Source ID to edit: ", id);
+        if (!readIntOrCancel(" Enter Income Source ID to edit (or 0 to cancel): ", id)) return;
         int idx = -1;
         if (search(id, sources, idx))
         {
@@ -546,7 +544,7 @@ void handleMasterDataManagement(
     else if (choice == 6)
     {
         int id = 0;
-        readInt(" Enter Income Source ID to delete: ", id);
+        if (!readIntOrCancel(" Enter Income Source ID to delete (or 0 to cancel): ", id)) return;
         if (hasMasterTransactions(Income, id, transactions))
         {
             std::cout << "\n " << Color::BOLD << Color::RED << "[ERROR]" << Color::RESET << " Cannot delete Income Source ID " << id << " because existing transactions reference it.\n";
@@ -569,7 +567,100 @@ void handleMasterDataManagement(
     }
     else if (choice == 7)
     {
-        std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Master data list displayed successfully.\n";
+        clearScreen();
+        printHeader("MASTER DATA OVERVIEW");
+
+        std::cout << " " << Color::BOLD << Color::WHITE << "Expense Categories Summary:" << Color::RESET << "\n";
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n";
+        std::cout << "|  ID  | Category Name            | Transactions | Total Amount (VND)   | Recurring |\n";
+        std::cout << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+        if (categories.getSize() == 0)
+        {
+            std::cout << Color::CYAN << "| " << Color::RESET << std::left << std::setw(81) << "No expense categories defined." << Color::CYAN << " |\n" << Color::RESET;
+        }
+        else
+        {
+            for (int i = 0; i < categories.getSize(); ++i)
+            {
+                int cid = categories[i].get_id();
+                std::string cname = categories[i].get_name();
+                if (cname.size() > 24)
+                {
+                    cname = cname.substr(0, 21) + "...";
+                }
+                int txCount = 0;
+                double txTotal = 0.0;
+                for (int j = 0; j < transactions.getSize(); ++j)
+                {
+                    if (transactions[j].get_TYPE() == Expense && transactions[j].get_SOURCE_OR_CATEGORY_ID() == cid)
+                    {
+                        txCount++;
+                        txTotal += transactions[j].get_AMOUNT();
+                    }
+                }
+                int recCount = 0;
+                for (int j = 0; j < recurringList.getSize(); ++j)
+                {
+                    if (recurringList[j].getType() == Expense && recurringList[j].getSourceOrCatId() == cid)
+                    {
+                        recCount++;
+                    }
+                }
+                std::cout << Color::CYAN << "| " << Color::YELLOW << std::right << std::setw(4) << cid << Color::CYAN << " | "
+                          << Color::WHITE << std::left << std::setw(24) << cname << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(12) << txCount << Color::CYAN << " | "
+                          << Color::RED << std::right << std::setw(20) << formatCurrency(txTotal) << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(9) << recCount << Color::CYAN << " |\n" << Color::RESET;
+            }
+        }
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+
+        std::cout << "\n " << Color::BOLD << Color::WHITE << "Income Sources Summary:" << Color::RESET << "\n";
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n";
+        std::cout << "|  ID  | Source Name              | Transactions | Total Amount (VND)   | Recurring |\n";
+        std::cout << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+        if (sources.getSize() == 0)
+        {
+            std::cout << Color::CYAN << "| " << Color::RESET << std::left << std::setw(81) << "No income sources defined." << Color::CYAN << " |\n" << Color::RESET;
+        }
+        else
+        {
+            for (int i = 0; i < sources.getSize(); ++i)
+            {
+                int sid = sources[i].get_id();
+                std::string sname = sources[i].get_name();
+                if (sname.size() > 24)
+                {
+                    sname = sname.substr(0, 21) + "...";
+                }
+                int txCount = 0;
+                double txTotal = 0.0;
+                for (int j = 0; j < transactions.getSize(); ++j)
+                {
+                    if (transactions[j].get_TYPE() == Income && transactions[j].get_SOURCE_OR_CATEGORY_ID() == sid)
+                    {
+                        txCount++;
+                        txTotal += transactions[j].get_AMOUNT();
+                    }
+                }
+                int recCount = 0;
+                for (int j = 0; j < recurringList.getSize(); ++j)
+                {
+                    if (recurringList[j].getType() == Income && recurringList[j].getSourceOrCatId() == sid)
+                    {
+                        recCount++;
+                    }
+                }
+                std::cout << Color::CYAN << "| " << Color::YELLOW << std::right << std::setw(4) << sid << Color::CYAN << " | "
+                          << Color::WHITE << std::left << std::setw(24) << sname << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(12) << txCount << Color::CYAN << " | "
+                          << Color::GREEN << std::right << std::setw(20) << formatCurrency(txTotal) << Color::CYAN << " | "
+                          << Color::WHITE << std::right << std::setw(9) << recCount << Color::CYAN << " |\n" << Color::RESET;
+            }
+        }
+        std::cout << Color::CYAN << "+------+--------------------------+--------------+----------------------+-----------+\n" << Color::RESET;
+        std::cout << std::left << "\n " << Color::GRAY << "Total Expense Categories: " << Color::WHITE << categories.getSize()
+                  << Color::GRAY << " | Total Income Sources: " << Color::WHITE << sources.getSize() << Color::RESET << "\n";
         pauseScreen();
     }
 }
@@ -1161,6 +1252,7 @@ void handleManageTransactions(
         {
             return;
         }
+        bool balanceKept = false;
         DeleteTransactionResult r = deleteTransaction(transactions, wallets, index);
 
         if (r == DEL_TRANS_CANNOT_REVERSE || r == DEL_TRANS_WALLET_NOT_FOUND)
@@ -1170,12 +1262,22 @@ void handleManageTransactions(
                          "The wallet balance will not change.\n"
                       << Color::RESET;
             if (readSubmenuChoice(" ([1] Yes, [0] No): ", 0, 1) == 1)
+            {
                 r = deleteTransaction(transactions, wallets, index, true);
+                balanceKept = (r == DEL_TRANS_SUCCEEDED);
+            }
         }
 
         if (r == DEL_TRANS_SUCCEEDED)
         {
-            std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction deleted and wallet balance restored!\n";
+            if (balanceKept)
+            {
+                std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction record deleted (wallet balance unchanged)!\n";
+            }
+            else
+            {
+                std::cout << "\n " << Color::BOLD << Color::GREEN << "[SUCCESS]" << Color::RESET << " Transaction deleted and wallet balance restored!\n";
+            }
             hasChange = true;
         }
         else if (r == DEL_TRANS_INVALID_INDEX)
